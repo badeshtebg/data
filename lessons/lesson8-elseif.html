@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Урок 8: Оператор else if - Бъдеще за таланти</title>
+    
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-TMY76ERDRX"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() {dataLayer.push(arguments);}
+        gtag('js', new Date());
+
+        gtag('config', 'G-TMY76ERDRX');
+    </script>
+
+    <style>
+        body { 
+            margin: 0; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            display: flex; 
+            height: 100vh; 
+            background-color: #f4f4f9; 
+            overflow: hidden; 
+        }
+
+        /* Скриване на цитатите от потребителя */
+        .cite-hidden {
+            display: none;
+        }
+
+        /* Панели */
+        .panel { 
+            padding: 25px; 
+            overflow-y: auto; 
+            box-sizing: border-box; 
+            display: flex;
+            flex-direction: column;
+        }
+        .left-panel { 
+            border-right: 2px solid #ddd; 
+            background-color: #ffffff; 
+            flex: 0 0 52%;
+            min-width: 25%;
+        }
+        .right-panel { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 15px; 
+            background-color: #fdfdfd; 
+            flex: 1;
+            min-width: 25%;
+            justify-content: flex-start;
+            padding-top: 20px;
+        }
+        
+        /* Съдържание на левия панел */
+        .content-wrapper {
+            flex-grow: 1;
+        }
+
+        /* Сплитер / Разделител */
+        .resizer {
+            width: 6px;
+            background-color: #ddd;
+            cursor: col-resize; 
+            transition: background-color 0.2s;
+            z-index: 10;
+        }
+        .resizer:hover, .resizer:active {
+            background-color: #9b59b6;
+        }
+
+        /* Стил за бутона "Назад" */
+        .back-to-home {
+            display: inline-block;
+            text-decoration: none;
+            color: #7f8c8d;
+            font-weight: bold;
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+            padding: 5px 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f8f9fa;
+            transition: all 0.2s ease;
+            align-self: flex-start;
+        }
+        .back-to-home:hover {
+            color: #2c3e50;
+            background-color: #ecf0f1;
+            border-color: #bdc3c7;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        h1 { color: #2c3e50; font-size: 1.8rem; margin-bottom: 5px; }
+        h2 { color: #7f8c8d; font-size: 1.1rem; text-transform: uppercase; margin-top: 0; margin-bottom: 15px; }
+        h3 { color: #34495e; border-bottom: 2px solid #9b59b6; padding-bottom: 5px; margin-top: 30px; font-size: 1.25rem;}
+        h4 { color: #8e44ad; margin-top: 20px; margin-bottom: 8px; font-size: 1.08rem; }
+        p, ul, li, ol { line-height: 1.6; color: #333; font-size: 0.95rem; margin-bottom: 10px;}
+        ul { padding-left: 22px; }
+
+        /* Блокове за код в текста */
+        .inline-code-block { 
+            background-color: #f8f9fa; 
+            border-left: 4px solid #9b59b6; 
+            padding: 12px 15px; 
+            font-family: Consolas, monospace; 
+            font-size: 0.9rem; 
+            margin-bottom: 15px; 
+            white-space: pre-wrap; 
+            color: #2c3e50; 
+            border-radius: 0 4px 4px 0;
+        }
+        .inline-code-block.bad {
+            border-left-color: #e53935;
+            background-color: #fff8f8;
+        }
+        .inline-code { 
+            font-family: Consolas, monospace; 
+            background-color: #eee; 
+            padding: 2px 6px; 
+            border-radius: 4px; 
+            color: #8e44ad; 
+            font-weight: bold;
+        }
+
+        /* Подсказки и кутии за грешки */
+        .hint-box { 
+            background-color: #f5eef8; 
+            border-left: 4px solid #9b59b6; 
+            padding: 15px; 
+            margin-top: 12px; 
+            margin-bottom: 15px;
+            border-radius: 4px; 
+            color: #4a235a; 
+            font-size: 0.95rem; 
+        }
+        .ok-box {
+            background-color: #eafaf1;
+            border-left: 4px solid #2ecc71;
+            padding: 12px 15px;
+            margin-top: 10px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            color: #145a32;
+            font-size: 0.95rem;
+        }
+        .error-box { 
+            background-color: #ffebee; 
+            border-left: 4px solid #e53935; 
+            padding: 15px; 
+            margin-top: 12px; 
+            margin-bottom: 15px;
+            border-radius: 4px; 
+            color: #b71c1c; 
+            font-size: 0.95rem; 
+        }
+
+        /* Авторски права */
+        .copyright {
+            margin-top: 40px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+            color: #95a5a6;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        /* Табове в десния панел */
+        .tabs {
+            display: flex;
+            gap: 5px;
+            border-bottom: 2px solid #bdc3c7;
+            padding-bottom: 5px;
+            margin-bottom: 5px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            background-color: #ecf0f1;
+            border: 1px solid #dcdfe6;
+            padding: 7px 11px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: bold;
+            color: #555;
+            transition: all 0.2s ease;
+        }
+        .tab-btn:hover { background-color: #dfe6e9; color: #2c3e50; }
+        .tab-btn.active { background-color: #9b59b6; color: white; border-color: #8e44ad; box-shadow: 0 2px 5px rgba(155,89,182,0.3);}
+
+        /* Визуализация - Памет и Конзола */
+        .visualization-area { 
+            flex: 0 0 auto; 
+            border: 2px dashed #bdc3c7; 
+            border-radius: 8px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: flex-start; 
+            background-color: #ecf0f1; 
+            position: relative; 
+            min-height: 210px; 
+            padding: 15px; 
+            gap: 12px;
+        }
+        
+        .step-icon {
+            font-size: 3.2rem;
+            line-height: 1;
+            margin-bottom: 2px;
+            filter: drop-shadow(0px 4px 6px rgba(0,0,0,0.15));
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .viz-text { 
+            text-align: center; 
+            font-size: 1rem; 
+            font-weight: bold; 
+            color: #2c3e50; 
+            min-height: 45px; 
+            max-width: 95%;
+            line-height: 1.4;
+        }
+
+        /* Визуални кутийки за памет (RAM) */
+        .mem-container {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 5px 0;
+        }
+        .mem-box {
+            background-color: #ffffff;
+            border: 2px solid #9b59b6;
+            border-radius: 8px;
+            min-width: 65px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+            overflow: hidden;
+            transition: transform 0.3s, border-color 0.3s;
+        }
+        .mem-box.highlight {
+            border-color: #f72585;
+            transform: scale(1.08);
+            box-shadow: 0 4px 12px rgba(247, 37, 133, 0.25);
+        }
+        .mem-name {
+            background-color: #9b59b6;
+            color: white;
+            font-family: Consolas, monospace;
+            font-size: 0.85rem;
+            font-weight: bold;
+            padding: 3px 8px;
+        }
+        .mem-box.highlight .mem-name {
+            background-color: #f72585;
+        }
+        .mem-val {
+            font-family: Consolas, monospace;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2c3e50;
+            padding: 8px 10px;
+        }
+
+        .console-box { 
+            display: none; 
+            background-color: #0c0c0c; 
+            border: 2px solid #555; 
+            border-top: 20px solid #ccc; 
+            border-radius: 5px 5px 0 0; 
+            padding: 10px; 
+            width: 90%; 
+            max-width: 450px; 
+            min-height: 60px; 
+            font-family: Consolas, 'Courier New', monospace; 
+            font-size: 13px; 
+            position: relative; 
+            box-shadow: 0 8px 15px rgba(0,0,0,0.3); 
+            margin-top: auto;
+        }
+        .console-box::before { 
+            content: "C:\\Windows\\System32\\cmd.exe"; 
+            position: absolute; 
+            top: -18px; 
+            left: 10px; 
+            color: #333; 
+            font-size: 11px; 
+            font-family: 'Segoe UI', sans-serif; 
+            font-weight: bold; 
+        }
+        .console-output { color: #fff; font-weight: bold; white-space: pre-wrap; line-height: 1.4; }
+        
+        /* Зона за код */
+        .code-container { 
+            background-color: #282c34; 
+            color: #abb2bf; 
+            padding: 15px; 
+            border-radius: 8px; 
+            font-family: Consolas, monospace; 
+            font-size: 14px; 
+            overflow-x: auto; 
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5); 
+            flex-grow: 1; 
+            min-height: 220px; 
+            overflow-y: auto;
+        }
+        .code-line { padding: 3px 8px; margin: 1px 0; border-radius: 4px; transition: background-color 0.2s; white-space: pre;}
+        .active-line { background-color: #3e4451; border-left: 4px solid #9b59b6; color: #ffffff; font-weight: bold; }
+        .error-line { background-color: #5a1e1e; border-left: 4px solid #ff4d4d; color: #ffcccc; font-weight: bold; }
+        
+        /* Контроли */
+        .controls { display: flex; gap: 15px; justify-content: center; margin-top: 5px; margin-bottom: 10px;}
+        button.nav-btn { 
+            padding: 10px 22px; 
+            border: none; 
+            border-radius: 6px; 
+            background-color: #9b59b6; 
+            color: white; 
+            font-size: 15px; 
+            font-weight: bold;
+            cursor: pointer; 
+            transition: background-color 0.2s; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2); 
+            display: flex; 
+            align-items: center; 
+            gap: 8px;
+        }
+        button.nav-btn:hover { background-color: #8e44ad; }
+        button.nav-btn:disabled { background-color: #95a5a6; cursor: not-allowed; box-shadow: none; }
+    </style>
+</head>
+
+<body>
+
+    <div class="panel left-panel" id="leftPanel">
+        <div class="content-wrapper">
+            <a href="../lessons-e.html" class="back-to-home">← Назад към уроците</a>
+            
+            <h1>Оператор else if<span class="cite-hidden">[cite: 14]</span></h1>
+            <h2>Условен оператор<span class="cite-hidden">[cite: 14]</span></h2>
+            
+            <h3>Новото за вас от езика C++: else if<span class="cite-hidden">[cite: 14]</span></h3>
+            <ul>
+                <li>Досега знаете как да вземете решение между два пътя с помощта на <span class="inline-code">if</span> (ако) и <span class="inline-code">else</span> (иначе). Например дали едно число е четно, или нечетно.</li>
+                <li>В реалния живот и в игрите обаче често имаме три, четири или повече възможности едновременно!<span class="cite-hidden">[cite: 14]</span></li>
+            </ul>
+
+            <h3>Проверка на няколко различни условия едно след друго<span class="cite-hidden">[cite: 14]</span></h3>
+            <p>В C++ използваме конструкцията <span class="inline-code">else if</span>.<span class="cite-hidden">[cite: 14]</span></p>
+            <div class="hint-box">
+                💡 Буквално се превежда: <strong>„в противен случай, АКО...“</strong><span class="cite-hidden">[cite: 14]</span>
+            </div>
+
+            <h3>Общ запис (синтаксис)<span class="cite-hidden">[cite: 14]</span></h3>
+            <div class="inline-code-block">if (условие_1)
+{
+    // Изпълнява се САМО ако условие_1 е вярно
+}
+else if (условие_2)
+{
+    // Проверява се САМО ако условие_1 е грешно!
+    // Изпълнява се, ако условие_2 е вярно
+}
+else
+{
+    // Изпълнява се, ако НИТО ЕДНО от горните условия не е вярно
+}<span class="cite-hidden">[cite: 14]</span></div>
+
+            <h3>Как работи if – else if – else<span class="cite-hidden">[cite: 14]</span></h3>
+            <ul>
+                <li>Програмата проверява условията <strong>отгоре надолу</strong> едно по едно.</li>
+                <li>В момента, в който намери <strong>първото вярно условие</strong>, тя изпълнява неговия блок от команди и <strong>прескача всички останали</strong> надолу до края.</li>
+                <li>Можете да напишете колкото искате на брой <span class="inline-code">else if</span> един след друг.</li>
+                <li>Последното <span class="inline-code">else</span> не е задължително, но е много полезно – то действа като „спасителна мрежа“ за всички останали случаи.<span class="cite-hidden">[cite: 14]</span></li>
+            </ul>
+
+            <h3>Примери с else if<span class="cite-hidden">[cite: 14]</span></h3>
+
+            <h4>Пример 1: Четно, нечетно или нула<span class="cite-hidden">[cite: 14]</span></h4>
+            <p>Ако числото е нула, не бързаме веднага да кажем дали е четно или нечетно – първо проверяваме дали е нула. Ето как проверяваме и трите случая:<span class="cite-hidden">[cite: 14]</span></p>
+            <div class="inline-code-block">#include &lt;iostream&gt;
+using namespace std;
+
+int main()
+{
+    int n;
+    cin &gt;&gt; n;
+    if(n == 0)
+    {
+        cout &lt;&lt; "zero" &lt;&lt; endl;
+    }
+    else if(n % 2 == 0)
+    {
+        cout &lt;&lt; "even" &lt;&lt; endl;
+    }
+    else
+    {
+        cout &lt;&lt; "odd" &lt;&lt; endl;
+    }
+}<span class="cite-hidden">[cite: 14]</span></div>
+
+            <h4>Пример 2: Умният светофар<span class="cite-hidden">[cite: 14]</span></h4>
+            <p>Нека направим програма, в която въвеждаме буква за цвета на светофара (<span class="inline-code">'R'</span> за червено, <span class="inline-code">'Y'</span> за жълто, <span class="inline-code">'G'</span> за зелено). Буквата ще ни казва какво да правим. Тук последното <span class="inline-code">else</span> ще хване грешка, ако някой въведе несъществуващ цвят (например <span class="inline-code">'B'</span>).<span class="cite-hidden">[cite: 14]</span></p>
+            <div class="inline-code-block">#include &lt;iostream&gt;
+using namespace std;
+
+int main()
+{
+    char color;
+    cin &gt;&gt; color;
+    if(color == 'R') cout &lt;&lt; "stop" &lt;&lt; endl;
+    else if(color == 'Y') cout &lt;&lt; "get ready" &lt;&lt; endl;
+    else if(color == 'G') cout &lt;&lt; "pass" &lt;&lt; endl;
+    else cout &lt;&lt; "error" &lt;&lt; endl;
+}<span class="cite-hidden">[cite: 14]</span></div>
+
+            <h4>Пример 3: Сандъци със съкровища в игра<span class="cite-hidden">[cite: 14]</span></h4>
+            <p>Представете си, че героят ви събира точки (<span class="inline-code">pts</span>) в игра и в края на нивото печели сандък със съкровище:<span class="cite-hidden">[cite: 14]</span></p>
+            <ul>
+                <li>Над 1000 точки (включително) – Златен сандък (<span class="inline-code">gold</span>)</li>
+                <li>От 500 до 999 точки – Сребърен сандък (<span class="inline-code">silver</span>)</li>
+                <li>Под 500 точки – Дървен сандък (<span class="inline-code">wooden</span>)<span class="cite-hidden">[cite: 14]</span></li>
+            </ul>
+            <div class="inline-code-block">#include &lt;iostream&gt;
+using namespace std;
+
+int main()
+{
+    int pts;
+    cin &gt;&gt; pts;
+    if(pts &gt;= 1000) cout &lt;&lt; "gold" &lt;&lt; endl;
+    else if(pts &gt;= 500) cout &lt;&lt; "silver" &lt;&lt; endl;
+    else cout &lt;&lt; "wooden" &lt;&lt; endl;
+}<span class="cite-hidden">[cite: 14]</span></div>
+
+            <h4>Пример 4: Мини калкулатор<span class="cite-hidden">[cite: 14]</span></h4>
+            <p>Въвеждаме две цели числа и знак за действие (<span class="inline-code">+</span>, <span class="inline-code">-</span> или <span class="inline-code">*</span>), а програмата пресмята резултата.<span class="cite-hidden">[cite: 14]</span></p>
+            <div class="inline-code-block">#include &lt;iostream&gt;
+using namespace std;
+
+int main()
+{
+    int a, b;
+    char op;
+    cin &gt;&gt; a &gt;&gt; op &gt;&gt; b;
+    if(op == '+') cout &lt;&lt; a + b &lt;&lt; endl;
+    else if(op == '-') cout &lt;&lt; a - b &lt;&lt; endl;
+    else if(op == '*') cout &lt;&lt; a * b &lt;&lt; endl;
+    else cout &lt;&lt; "error" &lt;&lt; endl;
+}<span class="cite-hidden">[cite: 14]</span></div>
+
+            <h3>Възможни грешки при else if<span class="cite-hidden">[cite: 14]</span></h3>
+
+            <h4>Грешка 1: Изписване на elseif слято (без интервал)<span class="cite-hidden">[cite: 14]</span></h4>
+            <div class="error-box">
+                ❌ <strong>Грешно:</strong> <span class="inline-code">elseif (a &gt; 5)</span> – компилаторът ще даде грешка.<span class="cite-hidden">[cite: 14]</span>
+            </div>
+            <div class="ok-box">
+                ✅ <strong>Вярно:</strong> <span class="inline-code">else if (a &gt; 5)</span> – винаги оставяйте точно един интервал между двете думи.<span class="cite-hidden">[cite: 14]</span>
+            </div>
+
+            <h4>Грешка 2: Използване на отделни if-ове вместо else if<span class="cite-hidden">[cite: 14]</span></h4>
+            <p>Това е най-коварната логическа грешка. Вижте какво ще стане при точките от играта, ако изпуснем думичката <span class="inline-code">else</span>:<span class="cite-hidden">[cite: 14]</span></p>
+            <div class="inline-code-block bad">#include &lt;iostream&gt;
+using namespace std;
+
+int main()
+{
+    int pts = 1200;
+    if(pts &gt;= 1000) cout &lt;&lt; "gold" &lt;&lt; endl;
+    if(pts &gt;= 500) cout &lt;&lt; "silver" &lt;&lt; endl;
+}<span class="cite-hidden">[cite: 14]</span></div>
+            <div class="error-box">
+                <strong>Какво ще се случи?</strong><br>
+                Понеже 1200 е по-голямо и от 1000, и от 500, програмата ще провери и двата независими <span class="inline-code">if</span>-а и ще отпечата: <strong>"gold"</strong> и <strong>"silver"</strong> едновременно!<br>
+                С <span class="inline-code">else if</span> гарантираме, че ще се избере само една награда.<span class="cite-hidden">[cite: 14]</span>
+            </div>
+
+            <h4>Грешка 3: Обърнат ред на проверките (от малко към голямо)<span class="cite-hidden">[cite: 14]</span></h4>
+            <p>Редът на условията е изключително важен! Вижте какво се случва, ако сложим по-лесното условие най-отгоре:<span class="cite-hidden">[cite: 14]</span></p>
+            <div class="inline-code-block bad">#include &lt;iostream&gt;
+using namespace std;
+
+int main()
+{
+    int pts = 1200;
+    if(pts &gt;= 500) cout &lt;&lt; "silver" &lt;&lt; endl;
+    else if(pts &gt;= 1000) cout &lt;&lt; "gold" &lt;&lt; endl;
+}<span class="cite-hidden">[cite: 14]</span></div>
+            <div class="error-box">
+                <strong>Защо е грешно?</strong><br>
+                Защото всяко число над 1000 е и над 500. Още първата врата се отваря и играчът с 1200 точки получава само сребърен сандък.<br>
+                <strong>Правило:</strong> Когато проверявате с <span class="inline-code">&gt;</span> или <span class="inline-code">&gt;=</span>, винаги започвайте от най-голямото число надолу.<span class="cite-hidden">[cite: 14]</span>
+            </div>
+
+            <h4>Грешка 4: Слагане на условие след else<span class="cite-hidden">[cite: 14]</span></h4>
+            <p>Запомнете правилото: след <span class="inline-code">if</span> и <span class="inline-code">else if</span> винаги има условие в кръгли скоби, но след <span class="inline-code">else</span> накрая <strong>никога не се пише условие</strong>.<span class="cite-hidden">[cite: 14]</span></p>
+            <div class="inline-code-block bad">else (n == 0) // ГРЕШКА! Тук не може да има условие в скоби!
+{
+    cout &lt;&lt; "zero";
+}<span class="cite-hidden">[cite: 14]</span></div>
+
+            <h4>Грешка 5: Точка и запетая ; веднага след скобите на else if<span class="cite-hidden">[cite: 14]</span></h4>
+            <p>Точката и запетаята означава „край на командата“. Ако я сложите веднага след условието, прекъсвате веригата.<span class="cite-hidden">[cite: 14]</span></p>
+            <div class="inline-code-block bad">else if (grade == 6); // ГРЕШКА! Тази ';' спира проверката!
+{
+    cout &lt;&lt; "otlichno";
+}<span class="cite-hidden">[cite: 14]</span></div>
+
+            <h4>Грешка 6: Едно равно = вместо двойно равно == при сравнение<span class="cite-hidden">[cite: 14]</span></h4>
+            <p>Точно както при обикновения <span class="inline-code">if</span>, внимавайте да не присвоите стойност, вместо да сравните:<span class="cite-hidden">[cite: 14]</span></p>
+            <div class="error-box">
+                ❌ <strong>Грешно:</strong> <span class="inline-code">else if(grade = 6)</span> – това записва числото 6 в променливата <span class="inline-code">grade</span> и условието винаги става вярно.<span class="cite-hidden">[cite: 14]</span>
+            </div>
+            <div class="ok-box">
+                ✅ <strong>Вярно:</strong> <span class="inline-code">else if(grade == 6)</span> – проверява дали <span class="inline-code">grade</span> е равно на 6.<span class="cite-hidden">[cite: 14]</span>
+            </div>
+
+        </div>
+        
+        <div class="copyright">
+            &copy; 2026 Бъдеще за таланти.<br>
+            Милен Мавродиев е автор на сайта.
+        </div>
+    </div>
+
+    <!-- Сплитер за преоразмеряване -->
+    <div class="resizer" id="resizer"></div>
+
+    <div class="panel right-panel">
+        
+        <!-- Навигация с табове за всички примери и капани -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab(0)">1. Четно / Нула</button>
+            <button class="tab-btn" onclick="switchTab(1)">2. Светофар</button>
+            <button class="tab-btn" onclick="switchTab(2)">3. Съкровища</button>
+            <button class="tab-btn" onclick="switchTab(3)">4. Калкулатор</button>
+            <button class="tab-btn" onclick="switchTab(4)">5. Капан: без else</button>
+            <button class="tab-btn" onclick="switchTab(5)">6. Капан: обърнат ред</button>
+        </div>
+
+        <div class="visualization-area">
+            <div class="step-icon" id="stepIcon">🔀</div>
+            <div class="viz-text" id="vizText">Избери пример от табовете и натисни "Напред"!</div>
+            
+            <!-- Динамични кутийки за памет (променливи) -->
+            <div class="mem-container" id="memContainer" style="display: none;"></div>
+
+            <div class="console-box" id="consoleBox">
+                <div class="console-output" id="consoleOutput"></div>
+            </div>
+        </div>
+
+        <div class="code-container" id="codeContainer">
+            <!-- Кодът се зарежда динамично -->
+        </div>
+
+        <div class="controls">
+            <button class="nav-btn" id="prevBtn" onclick="prevStep()" disabled>⏪ Назад</button>
+            <button class="nav-btn" id="nextBtn" onclick="nextStep()">Напред ⏩</button>
+        </div>
+
+    </div>
+
+    <script>
+        const tabData = [
+            {
+                // Таб 0: Пример 1 - Четно, нечетно или нула
+                code: [
+                    "#include <iostream>",
+                    "using namespace std;",
+                    "int main()",
+                    "{",
+                    "    int n;",
+                    "    cin >> n;",
+                    "    if(n == 0)",
+                    "    {",
+                    "        cout << \"zero\" << endl;",
+                    "    }",
+                    "    else if(n % 2 == 0)",
+                    "    {",
+                    "        cout << \"even\" << endl;",
+                    "    }",
+                    "    else",
+                    "    {",
+                    "        cout << \"odd\" << endl;",
+                    "    }",
+                    "}"
+                ],
+                steps: [
+                    {
+                        icon: "🔢",
+                        text: "Да проследим как веригата if - else if - else разпознава дали числото е нула, четно или нечетно.",
+                        vars: [{name: "n", val: "?"}],
+                        showCon: false, conText: "",
+                        lines: [4]
+                    },
+                    {
+                        icon: "⌨️",
+                        text: "Стъпка 1: Въвеждаме от клавиатурата числото n = 8.",
+                        vars: [{name: "n", val: "8", hl: true}],
+                        showCon: true, conText: "8",
+                        lines: [5]
+                    },
+                    {
+                        icon: "❌",
+                        text: "Стъпка 2: Първа проверка: (n == 0) -> (8 == 0). Условието е ЛЪЖА! Продължаваме към следващото условие.",
+                        vars: [{name: "n", val: "8"}],
+                        showCon: true, conText: "8",
+                        lines: [6]
+                    },
+                    {
+                        icon: "✅",
+                        text: "Стъпка 3: Втора проверка: else if(n % 2 == 0). Остатъкът на 8 при деление на 2 е 0 – ВЯРНО!",
+                        vars: [{name: "n", val: "8", hl: true}],
+                        showCon: true, conText: "8",
+                        lines: [10]
+                    },
+                    {
+                        icon: "🖨️",
+                        text: "Стъпка 4: Отпечатваме \"even\" на екрана и ПРЕСКАЧАМЕ последното else до края на програмата!",
+                        vars: [{name: "n", val: "8"}],
+                        showCon: true, conText: "8\neven",
+                        lines: [11, 12, 13]
+                    }
+                ]
+            },
+            {
+                // Таб 1: Пример 2 - Умният светофар
+                code: [
+                    "#include <iostream>",
+                    "using namespace std;",
+                    "int main()",
+                    "{",
+                    "    char color;",
+                    "    cin >> color;",
+                    "    if(color == 'R') cout << \"stop\" << endl;",
+                    "    else if(color == 'Y') cout << \"get ready\" << endl;",
+                    "    else if(color == 'G') cout << \"pass\" << endl;",
+                    "    else cout << \"error\" << endl;",
+                    "}"
+                ],
+                steps: [
+                    {
+                        icon: "🚦",
+                        text: "Стъпка 1: Декларираме символна променлива char color за буквата на светофара.",
+                        vars: [{name: "color", val: "?"}],
+                        showCon: false, conText: "",
+                        lines: [4]
+                    },
+                    {
+                        icon: "⌨️",
+                        text: "Стъпка 2: Потребителят въвежда буквата 'G' (зелено).",
+                        vars: [{name: "color", val: "'G'", hl: true}],
+                        showCon: true, conText: "G",
+                        lines: [5]
+                    },
+                    {
+                        icon: "🔴",
+                        text: "Стъпка 3: Проверяваме (color == 'R') -> ('G' == 'R') е ЛЪЖА. Продължаваме надолу.",
+                        vars: [{name: "color", val: "'G'"}],
+                        showCon: true, conText: "G",
+                        lines: [6]
+                    },
+                    {
+                        icon: "🟡",
+                        text: "Стъпка 4: Проверяваме else if(color == 'Y') -> ('G' == 'Y') също е ЛЪЖА. Продължаваме надолу.",
+                        vars: [{name: "color", val: "'G'"}],
+                        showCon: true, conText: "G",
+                        lines: [7]
+                    },
+                    {
+                        icon: "🟢",
+                        text: "Стъпка 5: Проверяваме else if(color == 'G') -> ВЯРНО! Отпечатваме \"pass\" и прескачаме спасителното else.",
+                        vars: [{name: "color", val: "'G'", hl: true}],
+                        showCon: true, conText: "G\npass",
+                        lines: [8]
+                    }
+                ]
+            },
+            {
+                // Таб 2: Пример 3 - Сандъци със съкровища в игра
+                code: [
+                    "#include <iostream>",
+                    "using namespace std;",
+                    "int main()",
+                    "{",
+                    "    int pts;",
+                    "    cin >> pts;",
+                    "    if(pts >= 1000) cout << \"gold\" << endl;",
+                    "    else if(pts >= 500) cout << \"silver\" << endl;",
+                    "    else cout << \"wooden\" << endl;",
+                    "}"
+                ],
+                steps: [
+                    {
+                        icon: "🎮",
+                        text: "Стъпка 1: Декларираме променливата pts за точките на героя.",
+                        vars: [{name: "pts", val: "?"}],
+                        showCon: false, conText: "",
+                        lines: [4]
+                    },
+                    {
+                        icon: "⌨️",
+                        text: "Стъпка 2: Героят завършва нивото със 750 точки.",
+                        vars: [{name: "pts", val: "750", hl: true}],
+                        showCon: true, conText: "750",
+                        lines: [5]
+                    },
+                    {
+                        icon: "❌",
+                        text: "Стъпка 3: Проверяваме за златен сандък: (750 >= 1000). Не достига! Продължаваме към следващата проверка.",
+                        vars: [{name: "pts", val: "750"}],
+                        showCon: true, conText: "750",
+                        lines: [6]
+                    },
+                    {
+                        icon: "🥈",
+                        text: "Стъпка 4: Проверяваме else if(pts >= 500) -> (750 >= 500) е ВЯРНО! Героят печели сребърен сандък (\"silver\")!",
+                        vars: [{name: "pts", val: "750", hl: true}],
+                        showCon: true, conText: "750\nsilver",
+                        lines: [7]
+                    }
+                ]
+            },
+            {
+                // Таб 3: Пример 4 - Мини калкулатор
+                code: [
+                    "#include <iostream>",
+                    "using namespace std;",
+                    "int main()",
+                    "{",
+                    "    int a, b;",
+                    "    char op;",
+                    "    cin >> a >> op >> b;",
+                    "    if(op == '+') cout << a + b << endl;",
+                    "    else if(op == '-') cout << a - b << endl;",
+                    "    else if(op == '*') cout << a * b << endl;",
+                    "    else cout << \"error\" << endl;",
+                    "}"
+                ],
+                steps: [
+                    {
+                        icon: "🧮",
+                        text: "Стъпка 1: Създаваме две цели числа (a, b) и символна променлива за знака на действието (op).",
+                        vars: [{name: "a", val: "?"}, {name: "op", val: "?"}, {name: "b", val: "?"}],
+                        showCon: false, conText: "",
+                        lines: [4, 5]
+                    },
+                    {
+                        icon: "⌨️",
+                        text: "Стъпка 2: Въвеждаме израза: 6 * 7.",
+                        vars: [{name: "a", val: "6", hl: true}, {name: "op", val: "'*'", hl: true}, {name: "b", val: "7", hl: true}],
+                        showCon: true, conText: "6 * 7",
+                        lines: [6]
+                    },
+                    {
+                        icon: "❌",
+                        text: "Стъпка 3: Знакът не е '+' (ред 8 е лъжа) и не е '-' (ред 9 също е лъжа).",
+                        vars: [{name: "a", val: "6"}, {name: "op", val: "'*'"}, {name: "b", val: "7"}],
+                        showCon: true, conText: "6 * 7",
+                        lines: [7, 8]
+                    },
+                    {
+                        icon: "✨",
+                        text: "Стъпка 4: На ред 10 условието (op == '*') е ВЯРНО! Програмата пресмята 6 * 7 и извежда 42.",
+                        vars: [{name: "a", val: "6"}, {name: "op", val: "'*'", hl: true}, {name: "b", val: "7"}],
+                        showCon: true, conText: "6 * 7\n42",
+                        lines: [9]
+                    }
+                ]
+            },
+            {
+                // Таб 4: Грешка 2 - Отделни if-ове вместо else if
+                code: [
+                    "#include <iostream>",
+                    "using namespace std;",
+                    "int main()",
+                    "{",
+                    "    int pts = 1200;",
+                    "    if(pts >= 1000) cout << \"gold\" << endl;",
+                    "    if(pts >= 500) cout << \"silver\" << endl; // Липсва else!",
+                    "}"
+                ],
+                steps: [
+                    {
+                        icon: "🐞",
+                        text: "КАПАН: Виж какво се случва, когато напишем два отделни if-а вместо else if при 1200 точки!",
+                        vars: [{name: "pts", val: "1200", hl: true}],
+                        showCon: false, conText: "",
+                        lines: [4]
+                    },
+                    {
+                        icon: "🥇",
+                        text: "Стъпка 1: Проверяваме първия if: (1200 >= 1000) е ВЯРНО! Отпечатва се \"gold\".",
+                        vars: [{name: "pts", val: "1200"}],
+                        showCon: true, conText: "gold",
+                        lines: [5]
+                    },
+                    {
+                        icon: "💥",
+                        text: "ГРЕШКА: Понеже на втория ред липсва else, програмата проверява И НЕГО! (1200 >= 500) също е вярно и героят получава ДВА сандъка едновременно!",
+                        vars: [{name: "pts", val: "1200", hl: true}],
+                        showCon: true, conText: "gold\nsilver",
+                        lines: [6],
+                        isError: true
+                    }
+                ]
+            },
+            {
+                // Таб 5: Грешка 3 - Обърнат ред на проверките
+                code: [
+                    "#include <iostream>",
+                    "using namespace std;",
+                    "int main()",
+                    "{",
+                    "    int pts = 1200;",
+                    "    if(pts >= 500) cout << \"silver\" << endl; // Грешен ред!",
+                    "    else if(pts >= 1000) cout << \"gold\" << endl;",
+                    "}"
+                ],
+                steps: [
+                    {
+                        icon: "⚠️",
+                        text: "КАПАН: Редът на условията е решаващ! Тук отново имаме играч с 1200 точки (за златен сандък).",
+                        vars: [{name: "pts", val: "1200", hl: true}],
+                        showCon: false, conText: "",
+                        lines: [4]
+                    },
+                    {
+                        icon: "💥",
+                        text: "ГРЕШКА: Още първото условие (1200 >= 500) е ВЯРНО! Програмата дава \"silver\" вместо \"gold\"!",
+                        vars: [{name: "pts", val: "1200", hl: true}],
+                        showCon: true, conText: "silver",
+                        lines: [5],
+                        isError: true
+                    },
+                    {
+                        icon: "🚫",
+                        text: "Поради else if, втората проверка за >= 1000 бива прескочена и НИКОГА няма да се изпълни! Затова с > и >= винаги започваме от най-голямото число.",
+                        vars: [{name: "pts", val: "1200"}],
+                        showCon: true, conText: "silver",
+                        lines: [6]
+                    }
+                ]
+            }
+        ];
+
+        let currentTab = 0;
+        let currentStep = 0;
+
+        function loadTabCode() {
+            const container = document.getElementById('codeContainer');
+            container.innerHTML = '';
+            
+            tabData[currentTab].code.forEach((line, index) => {
+                const div = document.createElement('div');
+                div.className = 'code-line';
+                div.id = 'line-' + index;
+                div.innerHTML = line.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                if(line.trim() === "") div.innerHTML = "&nbsp;";
+                container.appendChild(div);
+            });
+        }
+
+        function switchTab(tabIndex) {
+            currentTab = tabIndex;
+            currentStep = 0;
+            
+            const btns = document.querySelectorAll('.tab-btn');
+            btns.forEach((btn, i) => {
+                if(i === tabIndex) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+            
+            loadTabCode();
+            updateUI();
+        }
+
+        function updateUI() {
+            document.querySelectorAll('.code-line').forEach(el => {
+                el.classList.remove('active-line', 'error-line');
+            });
+            const conBox = document.getElementById('consoleBox');
+            const conOut = document.getElementById('consoleOutput');
+            const stepIcon = document.getElementById('stepIcon');
+            const memContainer = document.getElementById('memContainer');
+            
+            const step = tabData[currentTab].steps[currentStep];
+            
+            let firstLine = null;
+            step.lines.forEach(lineNum => {
+                let el = document.getElementById('line-' + lineNum);
+                if(el) {
+                    el.classList.add(step.isError ? 'error-line' : 'active-line');
+                    if(!firstLine) firstLine = el;
+                }
+            });
+            
+            if(firstLine) {
+                firstLine.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            
+            document.getElementById('vizText').innerText = step.text;
+            
+            stepIcon.style.transform = 'scale(0.8)';
+            setTimeout(() => {
+                stepIcon.innerText = step.icon;
+                stepIcon.style.transform = 'scale(1)';
+            }, 150);
+
+            if (step.vars && step.vars.length > 0) {
+                memContainer.style.display = 'flex';
+                memContainer.innerHTML = '';
+                step.vars.forEach(v => {
+                    const box = document.createElement('div');
+                    box.className = 'mem-box' + (v.hl ? ' highlight' : '');
+                    box.innerHTML = `<div class="mem-name">${v.name}</div><div class="mem-val">${v.val}</div>`;
+                    memContainer.appendChild(box);
+                });
+            } else {
+                memContainer.style.display = 'none';
+            }
+
+            if (step.showCon) {
+                conBox.style.display = 'block';
+                conOut.innerText = step.conText;
+            } else { 
+                conBox.style.display = 'none'; 
+            }
+
+            document.getElementById('prevBtn').disabled = currentStep <= 0;
+            document.getElementById('nextBtn').disabled = currentStep >= tabData[currentTab].steps.length - 1;
+        }
+
+        function nextStep() { 
+            if (currentStep < tabData[currentTab].steps.length - 1) { 
+                currentStep++; 
+                updateUI(); 
+            } 
+        }
+        function prevStep() { 
+            if (currentStep > 0) { 
+                currentStep--; 
+                updateUI(); 
+            } 
+        }
+
+        const resizer = document.getElementById('resizer');
+        const leftPanel = document.getElementById('leftPanel');
+        let isResizing = false;
+
+        resizer.addEventListener('mousedown', (e) => {
+            isResizing = true;
+            document.body.style.cursor = 'col-resize';
+            document.body.style.userSelect = 'none';
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isResizing) return;
+            let newWidthPercent = (e.clientX / window.innerWidth) * 100;
+            if (newWidthPercent > 25 && newWidthPercent < 75) {
+                leftPanel.style.flex = `0 0 ${newWidthPercent}%`;
+            }
+        });
+
+        document.addEventListener('mouseup', () => {
+            if (isResizing) {
+                isResizing = false;
+                document.body.style.cursor = 'default';
+                document.body.style.userSelect = 'auto'; 
+            }
+        });
+
+        loadTabCode();
+        updateUI();
+    </script>
+</body>
+</html>

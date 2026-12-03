@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Задача: Средно - Бъдеще за таланти</title>
+    
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-TMY76ERDRX"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() {dataLayer.push(arguments);}
+        gtag('js', new Date());
+
+        gtag('config', 'G-TMY76ERDRX');
+    </script>
+
+    <style>
+        body { 
+            margin: 0; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            display: flex; 
+            height: 100vh; 
+            background-color: #f4f4f9; 
+            overflow: hidden; 
+        }
+
+        /* Панели */
+        .panel { 
+            padding: 25px; 
+            overflow-y: auto; 
+            box-sizing: border-box; 
+            display: flex;
+            flex-direction: column;
+        }
+        .left-panel { 
+            border-right: 2px solid #ddd; 
+            background-color: #ffffff; 
+            flex: 0 0 50%;
+            min-width: 20%;
+        }
+        .right-panel { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 15px; 
+            background-color: #fdfdfd; 
+            flex: 1;
+            min-width: 20%;
+            justify-content: flex-start;
+            padding-top: 20px;
+        }
+        
+        /* Съдържание на левия панел */
+        .content-wrapper {
+            flex-grow: 1;
+        }
+
+        /* Сплитер / Разделител */
+        .resizer {
+            width: 6px;
+            background-color: #ddd;
+            cursor: col-resize; 
+            transition: background-color 0.2s;
+            z-index: 10;
+        }
+        .resizer:hover, .resizer:active {
+            background-color: #0984e3;
+        }
+
+        /* Стил за бутона "Назад" */
+        .back-to-home {
+            display: inline-block;
+            text-decoration: none;
+            color: #7f8c8d;
+            font-weight: bold;
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+            padding: 5px 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f8f9fa;
+            transition: all 0.2s ease;
+            align-self: flex-start;
+        }
+        .back-to-home:hover {
+            color: #2c3e50;
+            background-color: #ecf0f1;
+            border-color: #bdc3c7;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .meta-info {
+            color: #95a5a6;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        h1 { color: #2c3e50; font-size: 1.8rem; margin-top: 5px; margin-bottom: 15px; }
+        h3 { color: #34495e; border-bottom: 2px solid #0984e3; padding-bottom: 5px; margin-top: 25px; font-size: 1.2rem;}
+        p, ul, li, ol { line-height: 1.6; color: #333; font-size: 0.95rem; margin-bottom: 10px;}
+        
+        /* Таблици в текста */
+        table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background-color: #f2f2f2; color: #2c3e50; }
+        td { font-family: Consolas, monospace; font-size: 1rem; font-weight: bold; }
+
+        /* Подсказка / Обобщение в условието */
+        .hint-box { 
+            background-color: #eaf4fe; 
+            border-left: 4px solid #0984e3; 
+            padding: 15px; 
+            margin-top: 15px; 
+            border-radius: 4px; 
+            color: #0c4a6e; 
+            font-size: 0.95rem; 
+            font-weight: bold;
+        }
+
+        /* Авторски права */
+        .copyright {
+            margin-top: 40px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+            color: #95a5a6;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        /* Табове в десния панел */
+        .tabs {
+            display: flex;
+            gap: 5px;
+            border-bottom: 2px solid #bdc3c7;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            background-color: #ecf0f1;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px 8px 0 0;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: bold;
+            color: #7f8c8d;
+            transition: all 0.2s ease;
+        }
+        .tab-btn:hover { background-color: #dfe6e9; color: #2c3e50; }
+        .tab-btn.active { background-color: #0984e3; color: white; }
+
+        /* Визуализация - Памет и Конзола */
+        .visualization-area { 
+            flex: 0 0 auto; 
+            border: 2px dashed #bdc3c7; 
+            border-radius: 8px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: flex-start; 
+            background-color: #ecf0f1; 
+            position: relative; 
+            min-height: 200px; 
+            padding: 15px; 
+            gap: 12px;
+        }
+        
+        .step-icon {
+            font-size: 3.2rem;
+            line-height: 1;
+            margin-bottom: 2px;
+            filter: drop-shadow(0px 4px 6px rgba(0,0,0,0.15));
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Визуални кутийки за памет (RAM) */
+        .mem-container {
+            display: flex;
+            gap: 18px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 5px 0;
+        }
+        .mem-box {
+            background-color: #ffffff;
+            border: 2px solid #0984e3;
+            border-radius: 8px;
+            min-width: 75px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+            overflow: hidden;
+            transition: transform 0.3s, border-color 0.3s;
+        }
+        .mem-box.highlight {
+            border-color: #f39c12;
+            transform: scale(1.08);
+            box-shadow: 0 4px 12px rgba(243, 156, 18, 0.35);
+        }
+        .mem-name {
+            background-color: #0984e3;
+            color: white;
+            font-family: Consolas, monospace;
+            font-size: 0.85rem;
+            font-weight: bold;
+            padding: 3px 8px;
+        }
+        .mem-box.highlight .mem-name {
+            background-color: #f39c12;
+        }
+        .mem-val {
+            font-family: Consolas, monospace;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #2c3e50;
+            padding: 8px 10px;
+        }
+
+        .console-box { 
+            display: none; 
+            background-color: #0c0c0c; 
+            border: 2px solid #555; 
+            border-top: 20px solid #ccc; 
+            border-radius: 5px 5px 0 0; 
+            padding: 10px; 
+            width: 90%; 
+            max-width: 450px; 
+            min-height: 55px; 
+            font-family: Consolas, 'Courier New', monospace; 
+            font-size: 13px; 
+            position: relative; 
+            box-shadow: 0 8px 15px rgba(0,0,0,0.3); 
+            margin-top: auto;
+        }
+        .console-box::before { 
+            content: "C:\\Windows\\System32\\cmd.exe"; 
+            position: absolute; 
+            top: -18px; 
+            left: 10px; 
+            color: #333; 
+            font-size: 11px; 
+            font-family: 'Segoe UI', sans-serif; 
+            font-weight: bold; 
+        }
+        .console-output { color: #fff; font-weight: bold; white-space: pre-wrap; line-height: 1.4; }
+        
+        .viz-text { text-align: center; font-size: 1rem; font-weight: bold; color: #2c3e50; margin-bottom: 5px; min-height: 45px; max-width: 94%;}
+        
+        /* Зона за Логически модел и Постъпкови подсказки (Вместо готов код) */
+        .formula-container { 
+            background-color: #162232; 
+            border-radius: 8px; 
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.6); 
+            flex-grow: 1; 
+            min-height: 255px; 
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px;
+            gap: 15px;
+        }
+        
+        .math-display {
+            font-size: 1.25rem;
+            color: #ffffff;
+            font-family: Consolas, 'Fira Code', monospace;
+            text-align: center;
+            line-height: 1.65;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            width: 100%;
+            margin: auto 0;
+        }
+
+        .math-highlight { color: #74b9ff; font-weight: bold; }
+        .math-operator { color: #feca57; margin: 0 5px; font-weight: bold; }
+        .math-true { color: #1dd1a1; font-weight: bold; }
+        .math-false { color: #ff6b6b; font-weight: bold; }
+        .math-result { color: #00f0ff; font-weight: bold; font-size: 1.7rem; display: block; margin-top: 8px;}
+        .math-title { color: #feca57; font-size: 1.12rem; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; font-family: 'Segoe UI', sans-serif; font-weight: bold;}
+
+        /* Кутия за подсказка на всяка стъпка */
+        .step-hint-card {
+            width: 100%;
+            box-sizing: border-box;
+            background: rgba(254, 202, 87, 0.12);
+            border: 1px solid rgba(254, 202, 87, 0.4);
+            border-left: 4px solid #feca57;
+            border-radius: 6px;
+            padding: 12px 15px;
+            color: #ffeaa7;
+            font-size: 0.94rem;
+            line-height: 1.45;
+            text-align: left;
+        }
+        .step-hint-card code {
+            background: rgba(0, 0, 0, 0.35);
+            color: #00f0ff;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: Consolas, monospace;
+            font-weight: bold;
+        }
+
+        /* Контроли */
+        .controls { display: flex; gap: 15px; justify-content: center; margin-top: 5px; margin-bottom: 15px;}
+        button.nav-btn { padding: 10px 20px; border: none; border-radius: 5px; background-color: #0984e3; color: white; font-size: 15px; font-weight: bold; cursor: pointer; transition: background-color 0.2s; box-shadow: 0 2px 5px rgba(0,0,0,0.2); display: flex; align-items: center; gap: 8px;}
+        button.nav-btn:hover { background-color: #0769b5; }
+        button.nav-btn:disabled { background-color: #95a5a6; cursor: not-allowed; box-shadow: none; }
+    </style>
+</head>
+
+<body>
+
+    <div class="panel left-panel" id="leftPanel">
+        <div class="content-wrapper">
+            <a href="../tasks-e.html" class="back-to-home">← Назад към задачите</a>
+            
+            <div class="meta-info">РШИ Варна | Време: 1 с. | Памет: 256 MB</div>
+            <h1>ЗАДАЧА 9: Средно</h1>
+            
+            <p>Да се напише програма <code>mid</code>, която прочита три числа <strong>a</strong>, <strong>b</strong> и <strong>c</strong>. Програмата да намира средното число от тях (тоест числото, разположено между най-малкото и най-голямото).</p>
+            
+            <div class="hint-box">
+                💡 Насока за решение: Кога едно число (например <code>a</code>) се намира по средата между <code>b</code> и <code>c</code>? Има два възможни реда – възходящ (<code>b &le; a</code> И <code>a &le; c</code>) ИЛИ низходящ (<code>b &ge; a</code> И <code>a &ge; c</code>)! Използвайте съставни условия с <code>&amp;&amp;</code> и <code>||</code> в комбинация с <code>else if</code>!
+            </div>
+
+            <h3>Вход</h3>
+            <p>От единствения ред на стандартния вход се въвеждат три цели числа, разделени с един интервал разстояние.</p>
+
+            <h3>Изход</h3>
+            <p>Програмата трябва да отпечата едно единствено число – резултатът от условието на задачата.</p>
+            
+            <h3>Ограничения</h3>
+            <ul>
+                <li>0 &le; <strong>a, b, c</strong> &le; 1000</li>
+            </ul>
+
+            <h3>Примери</h3>
+            <table>
+                <tr>
+                    <th>Примерен вход</th>
+                    <th>Изход за примера</th>
+                </tr>
+                <tr>
+                    <td>3 4 6</td>
+                    <td>4</td>
+                </tr>
+                <tr>
+                    <td>9 4 7</td>
+                    <td>7</td>
+                </tr>
+            </table>
+            
+        </div>
+        
+        <div class="copyright">
+            &copy; 2026 Бъдеще за таланти.<br>
+            Милен Мавродиев е автор на сайта.
+        </div>
+    </div>
+
+    <!-- Сплитер за преоразмеряване -->
+    <div class="resizer" id="resizer"></div>
+
+    <div class="panel right-panel">
+        
+        <!-- Навигация с табове -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab(0)">Пример 1 (3 4 6)</button>
+            <button class="tab-btn" onclick="switchTab(1)">Пример 2 (9 4 7)</button>
+            <button class="tab-btn" onclick="switchTab(2)">Бонус тест (8 12 5)</button>
+        </div>
+
+        <div class="visualization-area">
+            <div class="step-icon" id="stepIcon">🎯</div>
+            <div class="viz-text" id="vizText">Избери пример от табовете и натисни "Напред"!</div>
+            
+            <!-- Динамични кутийки за памет -->
+            <div class="mem-container" id="memContainer" style="display: none;"></div>
+
+            <div class="console-box" id="consoleBox">
+                <div class="console-output" id="consoleOutput"></div>
+            </div>
+        </div>
+
+        <div class="formula-container" id="formulaContainer">
+            <div class="math-display" id="mathDisplay">
+                <!-- Логическият модел се визуализира тук -->
+            </div>
+            <div class="step-hint-card" id="stepHintCard">
+                <!-- Постъпковата подсказка се визуализира тук -->
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="nav-btn" id="prevBtn" onclick="prevStep()" disabled>⏪ Назад</button>
+            <button class="nav-btn" id="nextBtn" onclick="nextStep()">Напред ⏩</button>
+        </div>
+
+    </div>
+
+    <script>
+        const tabData = [
+            {
+                // Таб 0: Пример 1 (3 4 6) -> средното е b (4)
+                steps: [
+                    { 
+                        icon: "📦", 
+                        text: "Стъпка 1: Декларираме три целочислени променливи и прочитаме числата a = 3, b = 4 и c = 6.", 
+                        vars: [{name: "a", val: "3", hl: true}, {name: "b", val: "4", hl: true}, {name: "c", val: "6", hl: true}],
+                        math: "<div class='math-title'>Входни данни</div>Въведени числа: <span class='math-highlight'>a = 3, b = 4, c = 6</span>",
+                        hint: "💡 <strong>Подсказка за кода:</strong> Създайте три променливи <code>int a, b, c;</code> и ги въведете с <code>cin &gt;&gt; a &gt;&gt; b &gt;&gt; c;</code>.",
+                        showCon: true, conText: "3 4 6"
+                    },
+                    { 
+                        icon: "❌", 
+                        text: "Стъпка 2: Проверяваме дали ПЪРВОТО число (a = 3) е между b и c. Нито е между 4 и 6 възходящо, нито низходящо – ЛЪЖА!", 
+                        vars: [{name: "a", val: "3", hl: true}, {name: "b", val: "4"}, {name: "c", val: "6"}],
+                        math: "<div class='math-title'>Проверка 1: a по средата ли е? (if)</div>(4 &le; 3 &amp;&amp; 3 &le; 6) <span class='math-operator'>&rarr;</span> <span class='math-false'>ЛЪЖА</span><br>(4 &ge; 3 &amp;&amp; 3 &ge; 6) <span class='math-operator'>&rarr;</span> <span class='math-false'>ЛЪЖА</span>",
+                        hint: "💡 <strong>Внимание за капан:</strong> Не пишете <code>b &lt;= a &lt;= c</code>! Разбийте го с <code>&amp;&amp;</code> и обединете двете посоки с <code>||</code> и скоби: <code>if ((b &lt;= a &amp;&amp; a &lt;= c) || (b &ge; a &amp;&amp; a &ge; c))</code>.",
+                        showCon: true, conText: "3 4 6"
+                    },
+                    { 
+                        icon: "✅", 
+                        text: "Стъпка 3: Продължаваме с else if – проверяваме дали ВТОРОТО число (b = 4) е между a (3) и c (6). Условието (3 <= 4 && 4 <= 6) е ВЯРНО!", 
+                        vars: [{name: "a", val: "3"}, {name: "b", val: "4", hl: true}, {name: "c", val: "6"}],
+                        math: "<div class='math-title'>Проверка 2: b по средата ли е? (else if)</div>(3 &le; 4 &amp;&amp; 4 &le; 6) <span class='math-operator'>&rarr;</span> <span class='math-true'>ВЯРНО!</span><br><span style='font-size: 1.05rem; color: #dfe6e9;'>Понеже е вярно, цялото ИЛИ-условие успява!</span>",
+                        hint: "💡 <strong>Подсказка за кода:</strong> Аналогично на първата проверка, запишете за <code>b</code>: <code>else if ((a &lt;= b &amp;&amp; b &lt;= c) || (a &ge; b &amp;&amp; b &ge; c))</code>.",
+                        showCon: true, conText: "3 4 6"
+                    },
+                    { 
+                        icon: "🖨️", 
+                        text: "Стъпка 4: Открихме средното число! Отпечатваме b (4) на екрана и прескачаме последното else.", 
+                        vars: [{name: "a", val: "3"}, {name: "b", val: "4", hl: true}, {name: "c", val: "6"}],
+                        math: "<div class='math-title'>Краен резултат</div>3 &le; <span class='math-highlight'>4</span> &le; 6<span class='math-result'>Средно число: 4</span>",
+                        hint: "💡 <strong>Подсказка за кода:</strong> Вътре в блока на <code>else if</code> отпечатайте променливата <code>b</code> чрез <code>cout &lt;&lt; b &lt;&lt; endl;</code>.",
+                        showCon: true, conText: "3 4 6\n4"
+                    }
+                ]
+            },
+            {
+                // Таб 1: Пример 2 (9 4 7) -> средното е c (7)
+                steps: [
+                    { 
+                        icon: "📦", 
+                        text: "Стъпка 1: Прочитаме трите числа от втория пример: a = 9, b = 4 и c = 7.", 
+                        vars: [{name: "a", val: "9", hl: true}, {name: "b", val: "4", hl: true}, {name: "c", val: "7", hl: true}],
+                        math: "<div class='math-title'>Входни данни</div>Въведени числа: <span class='math-highlight'>a = 9, b = 4, c = 7</span>",
+                        hint: "💡 <strong>Наблюдение:</strong> Забележете, че тук числата са разбъркани – най-голямото (9) е първо, а най-малкото (4) е второ!",
+                        showCon: true, conText: "9 4 7"
+                    },
+                    { 
+                        icon: "❌", 
+                        text: "Стъпка 2: Проверяваме дали a (9) е между 4 и 7. Числото 9 е най-голямото от трите, затова и двете скоби са ЛЪЖА!", 
+                        vars: [{name: "a", val: "9", hl: true}, {name: "b", val: "4"}, {name: "c", val: "7"}],
+                        math: "<div class='math-title'>Проверка 1: a по средата ли е? (if)</div>(4 &le; 9 &amp;&amp; 9 &le; 7) <span class='math-operator'>&rarr;</span> <span class='math-false'>ЛЪЖА</span><br>(4 &ge; 9 &amp;&amp; 9 &ge; 7) <span class='math-operator'>&rarr;</span> <span class='math-false'>ЛЪЖА</span>",
+                        hint: "💡 <strong>Защо използваме &lt;= и &gt;= вместо &lt; и &gt;?</strong> Ако две от числата са равни (напр. <code>5 5 8</code>), средното е <code>5</code>! Със знаците <code>&lt;=</code> и <code>&gt;=</code> покриваме и равните числа.",
+                        showCon: true, conText: "9 4 7"
+                    },
+                    { 
+                        icon: "❌", 
+                        text: "Стъпка 3: Проверяваме с else if дали b (4) е между 9 и 7. Числото 4 е най-малкото от трите – отново ЛЪЖА!", 
+                        vars: [{name: "a", val: "9"}, {name: "b", val: "4", hl: true}, {name: "c", val: "7"}],
+                        math: "<div class='math-title'>Проверка 2: b по средата ли е? (else if)</div>(9 &le; 4 &amp;&amp; 4 &le; 7) <span class='math-operator'>&rarr;</span> <span class='math-false'>ЛЪЖА</span><br>(9 &ge; 4 &amp;&amp; 4 &ge; 7) <span class='math-operator'>&rarr;</span> <span class='math-false'>ЛЪЖА</span>",
+                        hint: "💡 <strong>Логически извод:</strong> След като нито <code>a</code> е по средата, нито <code>b</code> е по средата, кое число остава гарантирано да бъде средното?",
+                        showCon: true, conText: "9 4 7"
+                    },
+                    { 
+                        icon: "🖨️", 
+                        text: "Стъпка 4: Щом не е нито a, нито b, няма нужда от трета сложна проверка! Влизаме направо в else и отпечатваме c (7)!", 
+                        vars: [{name: "a", val: "9"}, {name: "b", val: "4"}, {name: "c", val: "7", hl: true}],
+                        math: "<div class='math-title'>Последен случай (else)</div>4 &le; <span class='math-highlight'>7</span> &le; 9<span class='math-result'>Средно число: 7</span>",
+                        hint: "💡 <strong>Подсказка за кода:</strong> Накрая напишете просто <code>else { cout &lt;&lt; c &lt;&lt; endl; }</code> – без излишно условие в скоби!",
+                        showCon: true, conText: "9 4 7\n7"
+                    }
+                ]
+            },
+            {
+                // Таб 2: Бонус тест (8 12 5) -> средното е a (8) в низходящ ред b >= a >= c
+                steps: [
+                    { 
+                        icon: "📦", 
+                        text: "Стъпка 1: Нека тестваме и случай, в който средното число стои най-отпред в низходяща посока: a = 8, b = 12, c = 5.", 
+                        vars: [{name: "a", val: "8", hl: true}, {name: "b", val: "12", hl: true}, {name: "c", val: "5", hl: true}],
+                        math: "<div class='math-title'>Бонус тест</div>Въведени числа: <span class='math-highlight'>a = 8, b = 12, c = 5</span>",
+                        hint: "💡 <strong>Защо проверяваме две посоки?</strong> Защото не знаем кое от <code>b</code> и <code>c</code> е по-малкото и кое е по-голямото!",
+                        showCon: true, conText: "8 12 5"
+                    },
+                    { 
+                        icon: "✅", 
+                        text: "Стъпка 2: Проверяваме първия if за a (8): първата скоба (12 <= 8 && 8 <= 5) е лъжа, НО втората скоба (12 >= 8 && 8 >= 5) е ВЯРНА!", 
+                        vars: [{name: "a", val: "8", hl: true}, {name: "b", val: "12"}, {name: "c", val: "5"}],
+                        math: "<div class='math-title'>Проверка 1: a по средата ли е? (if)</div>(12 &le; 8 &amp;&amp; 8 &le; 5) <span class='math-operator'>&rarr;</span> <span class='math-false'>ЛЪЖА</span><br>(12 &ge; 8 &amp;&amp; 8 &ge; 5) <span class='math-operator'>&rarr;</span> <span class='math-true'>ВЯРНО!</span>",
+                        hint: "💡 <strong>Ролята на скобите:</strong> Не забравяйте да оградите всяка двойка <code>&amp;&amp;</code> в собствени кръгли скоби около <code>||</code>, за да бъде кодът кристално ясен!",
+                        showCon: true, conText: "8 12 5"
+                    },
+                    { 
+                        icon: "🖨️", 
+                        text: "Стъпка 3: Още първият if се оказва верен! Отпечатваме a (8) на екрана, а останалите проверки (else if и else) се прескачат.", 
+                        vars: [{name: "a", val: "8", hl: true}, {name: "b", val: "12"}, {name: "c", val: "5"}],
+                        math: "<div class='math-title'>Краен резултат</div>12 &ge; <span class='math-highlight'>8</span> &ge; 5<span class='math-result'>Средно число: 8</span>",
+                        hint: "🎉 <strong>Пълен план на програмата:</strong><br>1) <code>if</code> – проверява дали <code>a</code> е между <code>b</code> и <code>c</code><br>2) <code>else if</code> – проверява дали <code>b</code> е между <code>a</code> и <code>c</code><br>3) <code>else</code> – извежда <code>c</code>!",
+                        showCon: true, conText: "8 12 5\n8"
+                    }
+                ]
+            }
+        ];
+
+        let currentTab = 0;
+        let currentStep = 0;
+
+        function switchTab(tabIndex) {
+            currentTab = tabIndex;
+            currentStep = 0;
+            
+            const btns = document.querySelectorAll('.tab-btn');
+            btns.forEach((btn, i) => {
+                if(i === tabIndex) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+            
+            updateUI();
+        }
+
+        function updateUI() {
+            const conBox = document.getElementById('consoleBox');
+            const conOut = document.getElementById('consoleOutput');
+            const stepIcon = document.getElementById('stepIcon');
+            const mathDisplay = document.getElementById('mathDisplay');
+            const stepHintCard = document.getElementById('stepHintCard');
+            const memContainer = document.getElementById('memContainer');
+            
+            const step = tabData[currentTab].steps[currentStep];
+            
+            document.getElementById('vizText').innerText = step.text;
+            mathDisplay.innerHTML = step.math;
+            stepHintCard.innerHTML = step.hint;
+            
+            stepIcon.style.transform = 'scale(0.8)';
+            setTimeout(() => {
+                stepIcon.innerText = step.icon;
+                stepIcon.style.transform = 'scale(1)';
+            }, 150);
+
+            if (step.vars && step.vars.length > 0) {
+                memContainer.style.display = 'flex';
+                memContainer.innerHTML = '';
+                step.vars.forEach(v => {
+                    const box = document.createElement('div');
+                    box.className = 'mem-box' + (v.hl ? ' highlight' : '');
+                    box.innerHTML = `<div class="mem-name">${v.name}</div><div class="mem-val">${v.val}</div>`;
+                    memContainer.appendChild(box);
+                });
+            } else {
+                memContainer.style.display = 'none';
+            }
+
+            if (step.showCon) {
+                conBox.style.display = 'block';
+                conOut.innerText = step.conText;
+            } else { 
+                conBox.style.display = 'none'; 
+            }
+
+            document.getElementById('prevBtn').disabled = currentStep <= 0;
+            document.getElementById('nextBtn').disabled = currentStep >= tabData[currentTab].steps.length - 1;
+        }
+
+        function nextStep() { 
+            if (currentStep < tabData[currentTab].steps.length - 1) { 
+                currentStep++; 
+                updateUI(); 
+            } 
+        }
+        function prevStep() { 
+            if (currentStep > 0) { 
+                currentStep--; 
+                updateUI(); 
+            } 
+        }
+
+        const resizer = document.getElementById('resizer');
+        const leftPanel = document.getElementById('leftPanel');
+        let isResizing = false;
+
+        resizer.addEventListener('mousedown', (e) => {
+            isResizing = true;
+            document.body.style.cursor = 'col-resize';
+            document.body.style.userSelect = 'none';
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isResizing) return;
+            let newWidthPercent = (e.clientX / window.innerWidth) * 100;
+            if (newWidthPercent > 20 && newWidthPercent < 80) {
+                leftPanel.style.flex = `0 0 ${newWidthPercent}%`;
+            }
+        });
+
+        document.addEventListener('mouseup', () => {
+            if (isResizing) {
+                isResizing = false;
+                document.body.style.cursor = 'default';
+                document.body.style.userSelect = 'auto'; 
+            }
+        });
+
+        // Първоначално зареждане
+        updateUI();
+    </script>
+</body>
+</html>

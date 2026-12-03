@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Урок 9: Съставни логически условия - Бъдеще за таланти</title>
+    
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-TMY76ERDRX"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() {dataLayer.push(arguments);}
+        gtag('js', new Date());
+
+        gtag('config', 'G-TMY76ERDRX');
+    </script>
+
+    <style>
+        body { 
+            margin: 0; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            display: flex; 
+            height: 100vh; 
+            background-color: #f4f4f9; 
+            overflow: hidden; 
+        }
+
+        /* Панели */
+        .panel { 
+            padding: 25px; 
+            overflow-y: auto; 
+            box-sizing: border-box; 
+            display: flex;
+            flex-direction: column;
+        }
+        .left-panel { 
+            border-right: 2px solid #ddd; 
+            background-color: #ffffff; 
+            flex: 0 0 52%;
+            min-width: 25%;
+        }
+        .right-panel { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 15px; 
+            background-color: #fdfdfd; 
+            flex: 1;
+            min-width: 25%;
+            justify-content: flex-start;
+            padding-top: 20px;
+        }
+        
+        /* Съдържание на левия панел */
+        .content-wrapper {
+            flex-grow: 1;
+        }
+
+        /* Сплитер / Разделител */
+        .resizer {
+            width: 6px;
+            background-color: #ddd;
+            cursor: col-resize; 
+            transition: background-color 0.2s;
+            z-index: 10;
+        }
+        .resizer:hover, .resizer:active {
+            background-color: #10ac84;
+        }
+
+        /* Стил за бутона "Назад" */
+        .back-to-home {
+            display: inline-block;
+            text-decoration: none;
+            color: #7f8c8d;
+            font-weight: bold;
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+            padding: 5px 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f8f9fa;
+            transition: all 0.2s ease;
+            align-self: flex-start;
+        }
+        .back-to-home:hover {
+            color: #2c3e50;
+            background-color: #ecf0f1;
+            border-color: #bdc3c7;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        h1 { color: #2c3e50; font-size: 1.8rem; margin-bottom: 5px; }
+        h2 { color: #7f8c8d; font-size: 1.1rem; text-transform: uppercase; margin-top: 0; margin-bottom: 15px; }
+        h3 { color: #34495e; border-bottom: 2px solid #10ac84; padding-bottom: 5px; margin-top: 30px; font-size: 1.25rem;}
+        h4 { color: #0e8c6a; margin-top: 20px; margin-bottom: 8px; font-size: 1.08rem; }
+        p, ul, li, ol { line-height: 1.6; color: #333; font-size: 0.95rem; margin-bottom: 10px;}
+        ul { padding-left: 22px; }
+
+        /* Таблица за операторите */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0 20px 0;
+            font-size: 0.92rem;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #e8f8f5;
+            color: #0e6251;
+            font-weight: bold;
+        }
+        td.op-cell {
+            font-family: Consolas, monospace;
+            font-size: 1.15rem;
+            font-weight: bold;
+            color: #0e8c6a;
+            text-align: center;
+        }
+
+        /* Блокове за код в текста */
+        .inline-code-block { 
+            background-color: #f8f9fa; 
+            border-left: 4px solid #10ac84; 
+            padding: 12px 15px; 
+            font-family: Consolas, monospace; 
+            font-size: 0.9rem; 
+            margin-bottom: 15px; 
+            white-space: pre-wrap; 
+            color: #2c3e50; 
+            border-radius: 0 4px 4px 0;
+        }
+        .inline-code-block.bad {
+            border-left-color: #e53935;
+            background-color: #fff8f8;
+        }
+        .inline-code { 
+            font-family: Consolas, monospace; 
+            background-color: #eee; 
+            padding: 2px 6px; 
+            border-radius: 4px; 
+            color: #0e8c6a; 
+            font-weight: bold;
+        }
+
+        /* Подсказки и кутии за грешки */
+        .hint-box { 
+            background-color: #e8f8f5; 
+            border-left: 4px solid #10ac84; 
+            padding: 15px; 
+            margin-top: 12px; 
+            margin-bottom: 15px;
+            border-radius: 4px; 
+            color: #0e6251; 
+            font-size: 0.95rem; 
+        }
+        .ok-box {
+            background-color: #eafaf1;
+            border-left: 4px solid #2ecc71;
+            padding: 12px 15px;
+            margin-top: 10px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            color: #145a32;
+            font-size: 0.95rem;
+        }
+        .error-box { 
+            background-color: #ffebee; 
+            border-left: 4px solid #e53935; 
+            padding: 15px; 
+            margin-top: 12px; 
+            margin-bottom: 15px;
+            border-radius: 4px; 
+            color: #b71c1c; 
+            font-size: 0.95rem; 
+        }
+
+        /* Авторски права */
+        .copyright {
+            margin-top: 40px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+            color: #95a5a6;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        /* Табове в десния панел */
+        .tabs {
+            display: flex;
+            gap: 5px;
+            border-bottom: 2px solid #bdc3c7;
+            padding-bottom: 5px;
+            margin-bottom: 5px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            background-color: #ecf0f1;
+            border: 1px solid #dcdfe6;
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #555;
+            transition: all 0.2s ease;
+        }
+        .tab-btn:hover { background-color: #dfe6e9; color: #2c3e50; }
+        .tab-btn.active { background-color: #10ac84; color: white; border-color: #0e8c6a; box-shadow: 0 2px 5px rgba(16,172,132,0.3);}
+
+        /* Визуализация - Памет и Конзола */
+        .visualization-area { 
+            flex: 0 0 auto; 
+            border: 2px dashed #bdc3c7; 
+            border-radius: 8px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: flex-start; 
+            background-color: #ecf0f1; 
+            position: relative; 
+            min-height: 210px; 
+            padding: 15px; 
+            gap: 12px;
+        }
+        
+        .step-icon {
+            font-size: 3.2rem;
+            line-height: 1;
+            margin-bottom: 2px;
+            filter: drop-shadow(0px 4px 6px rgba(0,0,0,0.15));
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .viz-text { 
+            text-align: center; 
+            font-size: 1rem; 
+            font-weight: bold; 
+            color: #2c3e50; 
+            min-height: 45px; 
+            max-width: 95%;
+            line-height: 1.4;
+        }
+
+        /* Визуални кутийки за памет (RAM) */
+        .mem-container {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 5px 0;
+        }
+        .mem-box {
+            background-color: #ffffff;
+            border: 2px solid #10ac84;
+            border-radius: 8px;
+            min-width: 65px;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+            overflow: hidden;
+            transition: transform 0.3s, border-color 0.3s;
+        }
+        .mem-box.highlight {
+            border-color: #f39c12;
+            transform: scale(1.08);
+            box-shadow: 0 4px 12px rgba(243, 156, 18, 0.3);
+        }
+        .mem-name {
+            background-color: #10ac84;
+            color: white;
+            font-family: Consolas, monospace;
+            font-size: 0.85rem;
+            font-weight: bold;
+            padding: 3px 8px;
+        }
+        .mem-box.highlight .mem-name {
+            background-color: #f39c12;
+        }
+        .mem-val {
+            font-family: Consolas, monospace;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #2c3e50;
+            padding: 8px 10px;
+        }
+
+        .console-box { 
+            display: none; 
+            background-color: #0c0c0c; 
+            border: 2px solid #555; 
+            border-top: 20px solid #ccc; 
+            border-radius: 5px 5px 0 0; 
+            padding: 10px; 
+            width: 90%; 
+            max-width: 450px; 
+            min-height: 60px; 
+            font-family: Consolas, 'Courier New', monospace; 
+            font-size: 13px; 
+            position: relative; 
+            box-shadow: 0 8px 15px rgba(0,0,0,0.3); 
+            margin-top: auto;
+        }
+        .console-box::before { 
+            content: "C:\\Windows\\System32\\cmd.exe"; 
+            position: absolute; 
+            top: -18px; 
+            left: 10px; 
+            color: #333; 
+            font-size: 11px; 
+            font-family: 'Segoe UI', sans-serif; 
+            font-weight: bold; 
+        }
+        .console-output { color: #fff; font-weight: bold; white-space: pre-wrap; line-height: 1.4; }
+        
+        /* Зона за код */
+        .code-container { 
+            background-color: #282c34; 
+            color: #abb2bf; 
+            padding: 15px; 
+            border-radius: 8px; 
+            font-family: Consolas, monospace; 
+            font-size: 14px; 
+            overflow-x: auto; 
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5); 
+            flex-grow: 1; 
+            min-height: 220px; 
+            overflow-y: auto;
+        }
+        .code-line { padding: 3px 8px; margin: 1px 0; border-radius: 4px; transition: background-color 0.2s; white-space: pre;}
+        .active-line { background-color: #3e4451; border-left: 4px solid #10ac84; color: #ffffff; font-weight: bold; }
+        .error-line { background-color: #5a1e1e; border-left: 4px solid #ff4d4d; color: #ffcccc; font-weight: bold; }
+        
+        /* Контроли */
+        .controls { display: flex; gap: 15px; justify-content: center; margin-top: 5px; margin-bottom: 10px;}
+        button.nav-btn { 
+            padding: 10px 22px; 
+            border: none; 
+            border-radius: 6px; 
+            background-color: #10ac84; 
+            color: white; 
+            font-size: 15px; 
+            font-weight: bold;
+            cursor: pointer; 
+            transition: background-color 0.2s; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2); 
+            display: flex; 
+            align-items: center; 
+            gap: 8px;
+        }
+        button.nav-btn:hover { background-color: #0e8c6a; }
+        button.nav-btn:disabled { background-color: #95a5a6; cursor: not-allowed; box-shadow: none; }
+    </style>
+</head>
+
+<body>
+
+    <div class="panel left-panel" id="leftPanel">
+        <div class="content-wrapper">
+            <a href="../lessons-e.html" class="back-to-home">← Назад към уроците</a>
+            
+            <h1>Съставни логически условия</h1>
+            <h2>Условен оператор</h2>
+            
+            <h3>Новото за вас от езика C++: AND и OR</h3>
+            <ul>
+                <li>Досега в кръглите скоби на <span class="inline-code">if</span> и <span class="inline-code">else if</span> поставяхте само по едно просто условие – например <span class="inline-code">a &gt; 5</span> или <span class="inline-code">x == 0</span>.</li>
+                <li>В реалния живот обаче решенията ни рядко зависят само от едно нещо!</li>
+                <li>🔐 За да отключите таен сейф с две ключалки, трябва да завъртите <strong>И</strong> златния ключ, <strong>И</strong> сребърния ключ едновременно.</li>
+                <li>🎟️ За да влезете на кино, е достатъчно да имате <strong>ИЛИ</strong> обикновен билет, <strong>ИЛИ</strong> специална VIP значка.</li>
+            </ul>
+
+            <h3>Съставно условие и логически оператори</h3>
+            <p>Когато обединим две или повече прости проверки в едно общо условие, получаваме <strong>съставно условие</strong>. В езика C++ това става с два нови специални знака (логически оператори):</p>
+
+            <table>
+                <tr>
+                    <th>Логическа връзка</th>
+                    <th>Знак в C++</th>
+                    <th>Как се изписва от клавиатурата</th>
+                    <th>Кога е ВЯРНО цялото условие?</th>
+                </tr>
+                <tr>
+                    <td><strong>И (AND)</strong></td>
+                    <td class="op-cell">&amp;&amp;</td>
+                    <td>Два пъти знакът амперсанд (<span class="inline-code">Shift + 7</span>)</td>
+                    <td>Само когато <strong>ВСИЧКИ</strong> условия са верни едновременно.</td>
+                </tr>
+                <tr>
+                    <td><strong>ИЛИ (OR)</strong></td>
+                    <td class="op-cell">||</td>
+                    <td>Две вертикални чертички (<span class="inline-code">Shift + \</span> над Enter)</td>
+                    <td>Достатъчно е <strong>ПОНЕ ЕДНО</strong> от условията да е вярно. Може и двете да са верни.</td>
+                </tr>
+            </table>
+
+            <div class="hint-box">
+                💡 <strong>Представете си ги като електрическа верига с крушка и два прекъсвача:</strong><br>
+                • При <span class="inline-code">&amp;&amp;</span> (И) ключовете са един след друг – ако дори само единият е изключен, токът спира и крушката не свети.<br>
+                • При <span class="inline-code">||</span> (ИЛИ) има два отделни пътя – достатъчно е да пуснете само горния, само долния или и двата, за да светне крушката.
+            </div>
+
+            <h3>Общ запис (синтаксис)</h3>
+            <div class="inline-code-block">if (условие_1 &amp;&amp; условие_2)
+{
+    // Изпълнява се само ако И ДВЕТЕ условия са верни!
+}
+
+if (условие_1 || условие_2)
+{
+    // Изпълнява се, ако ПОНЕ ЕДНОТО условие е вярно!
+}</div>
+
+            <h3>Примери с &amp;&amp; и ||</h3>
+
+            <h4>Пример 1: Число в затворен интервал – оператор &amp;&amp; (И)</h4>
+            <p>Искаме да проверим дали въведено число <span class="inline-code">x</span> се намира в интервала от 10 до 20 включително. За да е вътре в интервала, числото трябва едновременно да е по-голямо или равно на 10 <strong>И</strong> по-малко или равно на 20.</p>
+            <div class="inline-code-block">#include &lt;iostream&gt;
+using namespace std;
+
+int main()
+{
+    int x;
+    cin &gt;&gt; x;
+    if(x &gt;= 10 &amp;&amp; x &lt;= 20)
+    {
+        cout &lt;&lt; "YES" &lt;&lt; endl;
+    }
+    else
+    {
+        cout &lt;&lt; "NO" &lt;&lt; endl;
+    }
+}</div>
+
+            <h4>Пример 2: Училище или почивен ден – оператор || (ИЛИ)</h4>
+            <p>Въвеждаме номера на деня от седмицата (от 1 за понеделник до 7 за неделя). Почивен ден е тогава, когато денят е събота (6) <strong>ИЛИ</strong> неделя (7).</p>
+            <div class="inline-code-block">#include &lt;iostream&gt;
+using namespace std;
+
+int main()
+{
+    int day;
+    cin &gt;&gt; day;
+    if(day == 6 || day == 7)
+    {
+        cout &lt;&lt; "holiday" &lt;&lt; endl;
+    }
+    else if(day &gt;= 1 &amp;&amp; day &lt;= 5)
+    {
+        cout &lt;&lt; "school" &lt;&lt; endl;
+    }
+    else
+    {
+        cout &lt;&lt; "error" &lt;&lt; endl;
+    }
+}</div>
+
+            <h4>Пример 3: Делимост на две числа едновременно (&amp;&amp;) срещу на поне едно (||)</h4>
+            <p>Нека проверим дали едно цяло число <span class="inline-code">n</span> се дели едновременно и на 2, и на 3 (като числото 12), или се дели само на едно от тях (като 8 или 9).</p>
+            <div class="inline-code-block">#include &lt;iostream&gt;
+using namespace std;
+
+int main()
+{
+    int n;
+    cin &gt;&gt; n;
+    if(n % 2 == 0 &amp;&amp; n % 3 == 0)
+    {
+        cout &lt;&lt; "2 and 3" &lt;&lt; endl;
+    }
+    else if(n % 2 == 0 || n % 3 == 0)
+    {
+        cout &lt;&lt; "2 or 3" &lt;&lt; endl;
+    }
+    else
+    {
+        cout &lt;&lt; "NO" &lt;&lt; endl;
+    }
+}</div>
+
+            <h4>Пример 4: Най-голямо от три числа</h4>
+            <p>Можем да свържем две или повече условия, за да намерим кое число е най-голямо измежду три числа <span class="inline-code">a</span>, <span class="inline-code">b</span> и <span class="inline-code">c</span>.</p>
+            <div class="inline-code-block">#include &lt;iostream&gt;
+using namespace std;
+
+int main()
+{
+    int a, b, c;
+    cin &gt;&gt; a &gt;&gt; b &gt;&gt; c;
+    if(a &gt;= b &amp;&amp; a &gt;= c)
+    {
+        cout &lt;&lt; "max: " &lt;&lt; a &lt;&lt; endl;
+    }
+    else if(b &gt;= a &amp;&amp; b &gt;= c)
+    {
+        cout &lt;&lt; "max: " &lt;&lt; b &lt;&lt; endl;
+    }
+    else
+    {
+        cout &lt;&lt; "max: " &lt;&lt; c &lt;&lt; endl;
+    }
+}</div>
+
+            <h4>Пример 5: Отключване на бос в игра</h4>
+            <p>В една игра можете да влезете в залата на финалния бос, ако имате поне 50-о ниво <strong>И</strong> 100 жълтици, <strong>ИЛИ</strong> ако имате магически ключ (<span class="inline-code">key == 1</span>), който отваря вратата веднага независимо от нивото ви.</p>
+            <div class="inline-code-block">#include &lt;iostream&gt;
+using namespace std;
+
+int main()
+{
+    int level, gold, key;
+    cin &gt;&gt; level &gt;&gt; gold &gt;&gt; key;
+    if((level &gt;= 50 &amp;&amp; gold &gt;= 100) || key == 1)
+    {
+        cout &lt;&lt; "open" &lt;&lt; endl;
+    }
+    else
+    {
+        cout &lt;&lt; "close" &lt;&lt; endl;
+    }
+}</div>
+
+            <h3>Възможни грешки при AND / OR</h3>
+
+            <h4>Грешка 1: Математическо изписване на двоен интервал (10 &lt;= x &lt;= 20)</h4>
+            <p>В тетрадката по математика пишем <strong>10 &le; x &le; 20</strong>, но в C++ това е огромна грешка, която компилаторът дори няма да подчертае в червено, а програмата ви тихомълком ще смята грешно!</p>
+            <div class="error-box">
+                ❌ <strong>Грешно:</strong> <span class="inline-code">if(10 &lt;= x &lt;= 20)</span><br>
+                <strong>Защо не работи?</strong> Компютърът смята отляво надясно! Ако <span class="inline-code">x = 5</span>, той първо проверява <span class="inline-code">10 &lt;= 5</span>. Това е лъжа, която в C++ е равна на числото <span class="inline-code">0</span>. После проверява <span class="inline-code">0 &lt;= 20</span>, което е вярно, и казва, че 5 е между 10 и 20!
+            </div>
+            <div class="ok-box">
+                ✅ <strong>Вярно:</strong> Разделете на две пълни сравнения с <span class="inline-code">&amp;&amp;</span>: <span class="inline-code">if(x &gt;= 10 &amp;&amp; x &lt;= 20)</span>.
+            </div>
+
+            <h4>Грешка 2: Изпускане на променливата след || или &amp;&amp;</h4>
+            <p>По български език казваме: „Ако денят е равен на 6 или 7...“, но компютърът иска да повторите променливата всеки път!</p>
+            <div class="error-box">
+                ❌ <strong>Грешно:</strong> <span class="inline-code">if(day == 6 || 7)</span><br>
+                <strong>Защо не работи?</strong> В C++ всяко число, различно от нула (като <span class="inline-code">7</span>), се приема за винаги вярно! Така това условие ще пуска всеки ден като почивен — дори понеделник (1)!
+            </div>
+            <div class="ok-box">
+                ✅ <strong>Вярно:</strong> Пълно условие от двете страни: <span class="inline-code">if(day == 6 || day == 7)</span>.
+            </div>
+
+            <h4>Грешка 3: Изписване на единичен знак (&amp; вместо &amp;&amp;, или | вместо ||)</h4>
+            <p>Точно както <span class="inline-code">=</span> и <span class="inline-code">==</span> са съвсем различни неща, така и единичните <span class="inline-code">&amp;</span> и <span class="inline-code">|</span> са съвсем други (побитови) операции в C++!</p>
+            <div class="error-box">
+                ❌ <strong>Грешно:</strong> <span class="inline-code">if(a &gt; 0 &amp; b &gt; 0)</span> или <span class="inline-code">if(a == 1 | a == 2)</span>
+            </div>
+            <div class="ok-box">
+                ✅ <strong>Вярно:</strong> Винаги пишете двойни знаци: <span class="inline-code">&amp;&amp;</span> и <span class="inline-code">||</span> (и без интервал помежду им — не пишете <span class="inline-code">&amp; &amp;</span>).
+            </div>
+
+            <h4>Грешка 4: Невъзможно условие (размяна на &amp;&amp; и ||)</h4>
+            <p>Често когато мислим на глас: „Търсим числата под 10 и числата над 100“, без да искаме пишем <span class="inline-code">&amp;&amp;</span> заради съюза „и“ в изречението:</p>
+            <div class="error-box">
+                ❌ <strong>Грешно:</strong> <span class="inline-code">if(x &lt; 10 &amp;&amp; x &gt; 100)</span><br>
+                Съществува ли число на света, което едновременно е по-малко от 10 И по-голямо от 100? Не! Това условие никога няма да се изпълни!
+            </div>
+            <div class="ok-box">
+                ✅ <strong>Вярно:</strong> Когато проверяваме дали число е извън даден интервал, използваме <span class="inline-code">||</span>: <span class="inline-code">if(x &lt; 10 || x &gt; 100)</span>.
+            </div>
+
+            <h4>Грешка 5: Липса на скоби при смесване на &amp;&amp; и ||</h4>
+            <p>В C++ операторът <span class="inline-code">&amp;&amp;</span> има по-висок приоритет от <span class="inline-code">||</span> — точно както умножението <span class="inline-code">*</span> се извършва преди събирането <span class="inline-code">+</span> в математиката! Ако напишете <span class="inline-code">if(a == 1 || b == 2 &amp;&amp; c == 3)</span>, програмата първо ще групира <span class="inline-code">b == 2 &amp;&amp; c == 3</span>.</p>
+            <div class="hint-box">
+                📌 <strong>Правило:</strong> Когато в един <span class="inline-code">if</span> имате и <span class="inline-code">&amp;&amp;</span>, и <span class="inline-code">||</span>, винаги слагайте кръгли скоби <span class="inline-code">(...)</span>, за да сте 100% сигурни кое с кое се групира и кодът ви да се чете лесно!
+            </div>
+
+        </div>
+        
+        <div class="copyright">
+            &copy; 2026 Бъдеще за таланти.<br>
+            Милен Мавродиев е автор на сайта.
+        </div>
+    </div>
+
+    <!-- Сплитер за преоразмеряване -->
+    <div class="resizer" id="resizer"></div>
+
+    <div class="panel right-panel">
+        
+        <!-- Навигация с табове за всички примери и капани -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab(0)">1. Интервал (&amp;&amp;)</button>
+            <button class="tab-btn" onclick="switchTab(1)">2. Ден (||)</button>
+            <button class="tab-btn" onclick="switchTab(2)">3. Делимост</button>
+            <button class="tab-btn" onclick="switchTab(3)">4. Макс от 3</button>
+            <button class="tab-btn" onclick="switchTab(4)">5. Бос в игра</button>
+            <button class="tab-btn" onclick="switchTab(5)">6. Капан: интервал</button>
+            <button class="tab-btn" onclick="switchTab(6)">7. Капан: || 7</button>
+        </div>
+
+        <div class="visualization-area">
+            <div class="step-icon" id="stepIcon">🔗</div>
+            <div class="viz-text" id="vizText">Избери пример от табовете и натисни "Напред"!</div>
+            
+            <!-- Динамични кутийки за памет (променливи) -->
+            <div class="mem-container" id="memContainer" style="display: none;"></div>
+
+            <div class="console-box" id="consoleBox">
+                <div class="console-output" id="consoleOutput"></div>
+            </div>
+        </div>
+
+        <div class="code-container" id="codeContainer">
+            <!-- Кодът се зарежда динамично -->
+        </div>
+
+        <div class="controls">
+            <button class="nav-btn" id="prevBtn" onclick="prevStep()" disabled>⏪ Назад</button>
+            <button class="nav-btn" id="nextBtn" onclick="nextStep()">Напред ⏩</button>
+        </div>
+
+    </div>
+
+    <script>
+        const tabData = [
+            {
+                // Таб 0: Пример 1 - Затворен интервал
+                code: [
+                    "#include <iostream>",
+                    "using namespace std;",
+                    "int main()",
+                    "{",
+                    "    int x;",
+                    "    cin >> x;",
+                    "    if(x >= 10 && x <= 20)",
+                    "    {",
+                    "        cout << \"YES\" << endl;",
+                    "    }",
+                    "    else",
+                    "    {",
+                    "        cout << \"NO\" << endl;",
+                    "    }",
+                    "}"
+                ],
+                steps: [
+                    {
+                        icon: "📏",
+                        text: "Стъпка 1: Декларираме променливата x, за да проверим дали попада в затворения интервал [10, 20].",
+                        vars: [{name: "x", val: "?"}],
+                        showCon: false, conText: "",
+                        lines: [4]
+                    },
+                    {
+                        icon: "⌨️",
+                        text: "Стъпка 2: Въвеждаме от клавиатурата числото x = 15.",
+                        vars: [{name: "x", val: "15", hl: true}],
+                        showCon: true, conText: "15",
+                        lines: [5]
+                    },
+                    {
+                        icon: "✅",
+                        text: "Стъпка 3: Проверяваме двете условия с &&: (15 >= 10) е ВЯРНО и (15 <= 20) също е ВЯРНО! Цялото условие е вярно.",
+                        vars: [{name: "x", val: "15", hl: true}],
+                        showCon: true, conText: "15",
+                        lines: [6]
+                    },
+                    {
+                        icon: "🖨️",
+                        text: "Стъпка 4: Програмата отпечатва \"YES\" и прескача частта с else.",
+                        vars: [{name: "x", val: "15"}],
+                        showCon: true, conText: "15\nYES",
+                        lines: [7, 8, 9]
+                    }
+                ]
+            },
+            {
+                // Таб 1: Пример 2 - Училище или почивен ден
+                code: [
+                    "#include <iostream>",
+                    "using namespace std;",
+                    "int main()",
+                    "{",
+                    "    int day;",
+                    "    cin >> day;",
+                    "    if(day == 6 || day == 7)",
+                    "    {",
+                    "        cout << \"holiday\" << endl;",
+                    "    }",
+                    "    else if(day >= 1 && day <= 5)",
+                    "    {",
+                    "        cout << \"school\" << endl;",
+                    "    }",
+                    "    else",
+                    "    {",
+                    "        cout << \"error\" << endl;",
+                    "    }",
+                    "}"
+                ],
+                steps: [
+                    {
+                        icon: "📅",
+                        text: "Стъпка 1: Декларираме променливата day за номера на деня от седмицата.",
+                        vars: [{name: "day", val: "?"}],
+                        showCon: false, conText: "",
+                        lines: [4]
+                    },
+                    {
+                        icon: "⌨️",
+                        text: "Стъпка 2: Потребителят въвежда 6 (събота).",
+                        vars: [{name: "day", val: "6", hl: true}],
+                        showCon: true, conText: "6",
+                        lines: [5]
+                    },
+                    {
+                        icon: "🏖️",
+                        text: "Стъпка 3: При оператор || е достатъчно ПОНЕ ЕДНО условие да е вярно! (day == 6) е ВЯРНО, затова веднага влизаме в блока.",
+                        vars: [{name: "day", val: "6", hl: true}],
+                        showCon: true, conText: "6",
+                        lines: [6]
+                    },
+                    {
+                        icon: "🖨️",
+                        text: "Стъпка 4: Отпечатваме \"holiday\" на екрана и прескачаме останалите проверки.",
+                        vars: [{name: "day", val: "6"}],
+                        showCon: true, conText: "6\nholiday",
+                        lines: [7, 8, 9]
+                    }
+                ]
+            },
+            {
+                // Таб 2: Пример 3 - Делимост на 2 и 3
+                code: [
+                    "#include <iostream>",
+                    "using namespace std;",
+                    "int main()",
+                    "{",
+                    "    int n;",
+                    "    cin >> n;",
+                    "    if(n % 2 == 0 && n % 3 == 0)",
+                    "    {",
+                    "        cout << \"2 and 3\" << endl;",
+                    "    }",
+                    "    else if(n % 2 == 0 || n % 3 == 0)",
+                    "    {",
+                    "        cout << \"2 or 3\" << endl;",
+                    "    }",
+                    "    else",
+                    "    {",
+                    "        cout << \"NO\" << endl;",
+                    "    }",
+                    "}"
+                ],
+                steps: [
+                    {
+                        icon: "➗",
+                        text: "Стъпка 1: Въвеждаме числото n = 9, за да проверим на какво се дели.",
+                        vars: [{name: "n", val: "9", hl: true}],
+                        showCon: true, conText: "9",
+                        lines: [4, 5]
+                    },
+                    {
+                        icon: "❌",
+                        text: "Стъпка 2: Първа проверка с &&: (9 % 2 == 0) е ЛЪЖА (остатъкът е 1). Щом едното е лъжа, цялото И-условие пропада!",
+                        vars: [{name: "n", val: "9"}],
+                        showCon: true, conText: "9",
+                        lines: [6]
+                    },
+                    {
+                        icon: "✅",
+                        text: "Стъпка 3: Втора проверка с ||: (9 % 2 == 0) е лъжа, НО (9 % 3 == 0) е ВЯРНО! Поне едното е изпълнено.",
+                        vars: [{name: "n", val: "9", hl: true}],
+                        showCon: true, conText: "9",
+                        lines: [10]
+                    },
+                    {
+                        icon: "🖨️",
+                        text: "Стъпка 4: Отпечатваме \"2 or 3\" на екрана.",
+                        vars: [{name: "n", val: "9"}],
+                        showCon: true, conText: "9\n2 or 3",
+                        lines: [11, 12, 13]
+                    }
+                ]
+            },
+            {
+                // Таб 3: Пример 4 - Най-голямо от три числа
+                code: [
+                    "#include <iostream>",
+                    "using namespace std;",
+                    "int main()",
+                    "{",
+                    "    int a, b, c;",
+                    "    cin >> a >> b >> c;",
+                    "    if(a >= b && a >= c)",
+                    "    {",
+                    "        cout << \"max: \" << a << endl;",
+                    "    }",
+                    "    else if(b >= a && b >= c)",
+                    "    {",
+                    "        cout << \"max: \" << b << endl;",
+                    "    }",
+                    "    else",
+                    "    {",
+                    "        cout << \"max: \" << c << endl;",
+                    "    }",
+                    "}"
+                ],
+                steps: [
+                    {
+                        icon: "⌨️",
+                        text: "Стъпка 1: Въвеждаме трите числа: a = 14, b = 25 и c = 9.",
+                        vars: [{name: "a", val: "14", hl: true}, {name: "b", val: "25", hl: true}, {name: "c", val: "9", hl: true}],
+                        showCon: true, conText: "14 25 9",
+                        lines: [4, 5]
+                    },
+                    {
+                        icon: "❌",
+                        text: "Стъпка 2: Проверяваме дали a е най-голямо: (14 >= 25 && 14 >= 9). Първата част е ЛЪЖА, продължаваме надолу.",
+                        vars: [{name: "a", val: "14"}, {name: "b", val: "25"}, {name: "c", val: "9"}],
+                        showCon: true, conText: "14 25 9",
+                        lines: [6]
+                    },
+                    {
+                        icon: "🏆",
+                        text: "Стъпка 3: Проверяваме дали b е най-голямо: (25 >= 14) е ВЯРНО и (25 >= 9) е ВЯРНО! И двете са изпълнени.",
+                        vars: [{name: "a", val: "14"}, {name: "b", val: "25", hl: true}, {name: "c", val: "9"}],
+                        showCon: true, conText: "14 25 9",
+                        lines: [10]
+                    },
+                    {
+                        icon: "🖨️",
+                        text: "Стъпка 4: Отпечатваме \"max: 25\" на екрана.",
+                        vars: [{name: "a", val: "14"}, {name: "b", val: "25", hl: true}, {name: "c", val: "9"}],
+                        showCon: true, conText: "14 25 9\nmax: 25",
+                        lines: [11, 12, 13]
+                    }
+                ]
+            },
+            {
+                // Таб 4: Пример 5 - Отключване на бос в игра
+                code: [
+                    "#include <iostream>",
+                    "using namespace std;",
+                    "int main()",
+                    "{",
+                    "    int level, gold, key;",
+                    "    cin >> level >> gold >> key;",
+                    "    if((level >= 50 && gold >= 100) || key == 1)",
+                    "    {",
+                    "        cout << \"open\" << endl;",
+                    "    }",
+                    "    else",
+                    "    {",
+                    "        cout << \"close\" << endl;",
+                    "    }",
+                    "}"
+                ],
+                steps: [
+                    {
+                        icon: "🐉",
+                        text: "Стъпка 1: Героят ни е едва 12-о ниво и има 30 жълтици, НО носи магическия ключ (key = 1).",
+                        vars: [{name: "level", val: "12", hl: true}, {name: "gold", val: "30", hl: true}, {name: "key", val: "1", hl: true}],
+                        showCon: true, conText: "12 30 1",
+                        lines: [4, 5]
+                    },
+                    {
+                        icon: "🗝️",
+                        text: "Стъпка 2: Скобите (12 >= 50 && 30 >= 100) дават ЛЪЖА, но след || имаме (key == 1), което е ВЯРНО!",
+                        vars: [{name: "level", val: "12"}, {name: "gold", val: "30"}, {name: "key", val: "1", hl: true}],
+                        showCon: true, conText: "12 30 1",
+                        lines: [6]
+                    },
+                    {
+                        icon: "🚪",
+                        text: "Стъпка 3: Вратата към залата на боса се отваря – отпечатва се \"open\"!",
+                        vars: [{name: "level", val: "12"}, {name: "gold", val: "30"}, {name: "key", val: "1"}],
+                        showCon: true, conText: "12 30 1\nopen",
+                        lines: [7, 8, 9]
+                    }
+                ]
+            },
+            {
+                // Таб 5: Капан 1 - Математическо изписване 10 <= x <= 20
+                code: [
+                    "#include <iostream>",
+                    "using namespace std;",
+                    "int main()",
+                    "{",
+                    "    int x = 5;",
+                    "    if(10 <= x <= 20) // СКРИТА ГРЕШКА!",
+                    "    {",
+                    "        cout << \"YES\" << endl;",
+                    "    }",
+                    "    else",
+                    "    {",
+                    "        cout << \"NO\" << endl;",
+                    "    }",
+                    "}"
+                ],
+                steps: [
+                    {
+                        icon: "🐞",
+                        text: "КАПАН: Числото x е 5 (явно извън интервала от 10 до 20). Нека видим какво прави грешният запис!",
+                        vars: [{name: "x", val: "5", hl: true}],
+                        showCon: false, conText: "",
+                        lines: [4]
+                    },
+                    {
+                        icon: "⚙️",
+                        text: "Стъпка 1: C++ смята отляво надясно: първо проверява (10 <= 5). Това е лъжа и се превръща в числото 0!",
+                        vars: [{name: "x", val: "5"}, {name: "10<=5", val: "0", hl: true}],
+                        showCon: false, conText: "",
+                        lines: [5],
+                        isError: true
+                    },
+                    {
+                        icon: "💥",
+                        text: "ГРЕШКА: Сега компютърът сравнява (0 <= 20), което е ВЯРНО, и отпечатва \"YES\" за числото 5! Винаги използвайте &&!",
+                        vars: [{name: "x", val: "5"}, {name: "0<=20", val: "1 (Вярно)", hl: true}],
+                        showCon: true, conText: "YES",
+                        lines: [7],
+                        isError: true
+                    }
+                ]
+            },
+            {
+                // Таб 6: Капан 2 - Изпускане на променливата if(day == 6 || 7)
+                code: [
+                    "#include <iostream>",
+                    "using namespace std;",
+                    "int main()",
+                    "{",
+                    "    int day = 1; // Понеделник!",
+                    "    if(day == 6 || 7) // ГРЕШКА: изпуснато day ==",
+                    "    {",
+                    "        cout << \"holiday\" << endl;",
+                    "    }",
+                    "    else",
+                    "    {",
+                    "        cout << \"school\" << endl;",
+                    "    }",
+                    "}"
+                ],
+                steps: [
+                    {
+                        icon: "⚠️",
+                        text: "КАПАН: Денят е 1 (понеделник – учебен ден), но сме забравили да повторим day == пред 7.",
+                        vars: [{name: "day", val: "1", hl: true}],
+                        showCon: false, conText: "",
+                        lines: [4]
+                    },
+                    {
+                        icon: "💥",
+                        text: "ГРЕШКА: (day == 6) е лъжа, но след || стои просто числото 7. В C++ всяко ненулево число се брои за ИСТИНА!",
+                        vars: [{name: "day", val: "1"}, {name: "7", val: "Истина!", hl: true}],
+                        showCon: false, conText: "",
+                        lines: [5],
+                        isError: true
+                    },
+                    {
+                        icon: "🙈",
+                        text: "Резултат: Понеделник бива обявен за \"holiday\"! Винаги пишете пълното сравнение: day == 6 || day == 7.",
+                        vars: [{name: "day", val: "1"}],
+                        showCon: true, conText: "holiday",
+                        lines: [7],
+                        isError: true
+                    }
+                ]
+            }
+        ];
+
+        let currentTab = 0;
+        let currentStep = 0;
+
+        function loadTabCode() {
+            const container = document.getElementById('codeContainer');
+            container.innerHTML = '';
+            
+            tabData[currentTab].code.forEach((line, index) => {
+                const div = document.createElement('div');
+                div.className = 'code-line';
+                div.id = 'line-' + index;
+                div.innerHTML = line.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                if(line.trim() === "") div.innerHTML = "&nbsp;";
+                container.appendChild(div);
+            });
+        }
+
+        function switchTab(tabIndex) {
+            currentTab = tabIndex;
+            currentStep = 0;
+            
+            const btns = document.querySelectorAll('.tab-btn');
+            btns.forEach((btn, i) => {
+                if(i === tabIndex) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+            
+            loadTabCode();
+            updateUI();
+        }
+
+        function updateUI() {
+            document.querySelectorAll('.code-line').forEach(el => {
+                el.classList.remove('active-line', 'error-line');
+            });
+            const conBox = document.getElementById('consoleBox');
+            const conOut = document.getElementById('consoleOutput');
+            const stepIcon = document.getElementById('stepIcon');
+            const memContainer = document.getElementById('memContainer');
+            
+            const step = tabData[currentTab].steps[currentStep];
+            
+            let firstLine = null;
+            step.lines.forEach(lineNum => {
+                let el = document.getElementById('line-' + lineNum);
+                if(el) {
+                    el.classList.add(step.isError ? 'error-line' : 'active-line');
+                    if(!firstLine) firstLine = el;
+                }
+            });
+            
+            if(firstLine) {
+                firstLine.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            
+            document.getElementById('vizText').innerText = step.text;
+            
+            stepIcon.style.transform = 'scale(0.8)';
+            setTimeout(() => {
+                stepIcon.innerText = step.icon;
+                stepIcon.style.transform = 'scale(1)';
+            }, 150);
+
+            if (step.vars && step.vars.length > 0) {
+                memContainer.style.display = 'flex';
+                memContainer.innerHTML = '';
+                step.vars.forEach(v => {
+                    const box = document.createElement('div');
+                    box.className = 'mem-box' + (v.hl ? ' highlight' : '');
+                    box.innerHTML = `<div class="mem-name">${v.name}</div><div class="mem-val">${v.val}</div>`;
+                    memContainer.appendChild(box);
+                });
+            } else {
+                memContainer.style.display = 'none';
+            }
+
+            if (step.showCon) {
+                conBox.style.display = 'block';
+                conOut.innerText = step.conText;
+            } else { 
+                conBox.style.display = 'none'; 
+            }
+
+            document.getElementById('prevBtn').disabled = currentStep <= 0;
+            document.getElementById('nextBtn').disabled = currentStep >= tabData[currentTab].steps.length - 1;
+        }
+
+        function nextStep() { 
+            if (currentStep < tabData[currentTab].steps.length - 1) { 
+                currentStep++; 
+                updateUI(); 
+            } 
+        }
+        function prevStep() { 
+            if (currentStep > 0) { 
+                currentStep--; 
+                updateUI(); 
+            } 
+        }
+
+        const resizer = document.getElementById('resizer');
+        const leftPanel = document.getElementById('leftPanel');
+        let isResizing = false;
+
+        resizer.addEventListener('mousedown', (e) => {
+            isResizing = true;
+            document.body.style.cursor = 'col-resize';
+            document.body.style.userSelect = 'none';
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isResizing) return;
+            let newWidthPercent = (e.clientX / window.innerWidth) * 100;
+            if (newWidthPercent > 25 && newWidthPercent < 75) {
+                leftPanel.style.flex = `0 0 ${newWidthPercent}%`;
+            }
+        });
+
+        document.addEventListener('mouseup', () => {
+            if (isResizing) {
+                isResizing = false;
+                document.body.style.cursor = 'default';
+                document.body.style.userSelect = 'auto'; 
+            }
+        });
+
+        loadTabCode();
+        updateUI();
+    </script>
+</body>
+</html>

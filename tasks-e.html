@@ -247,6 +247,30 @@
             box-shadow: 0 10px 35px rgba(0, 0, 0, 0.4), 0 0 20px rgba(0, 245, 140, 0.08);
         }
 
+        /* Специален златист акцент за раздела с Арена */
+        .accordion-item.arena-section.active {
+            border-color: rgba(255, 204, 0, 0.4);
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.4), 0 0 20px rgba(255, 204, 0, 0.1);
+        }
+
+        .accordion-item.arena-section .accordion-title i {
+            color: var(--accent);
+        }
+
+        .accordion-item.arena-section .accordion-header:hover {
+            color: var(--accent);
+        }
+
+        .accordion-item.arena-section.active .accordion-icon {
+            color: var(--accent);
+        }
+
+        .accordion-item.arena-section .accordion-badge {
+            background: rgba(255, 204, 0, 0.12);
+            color: var(--accent);
+            border-color: rgba(255, 204, 0, 0.3);
+        }
+
         .accordion-header {
             width: 100%;
             padding: 24px 30px;
@@ -377,6 +401,22 @@
 
         .task-card:hover .task-number {
             color: rgba(255, 255, 255, 0.1);
+        }
+
+        .arena-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            align-self: flex-start;
+            font-family: var(--font-code);
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--card-color, var(--accent));
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(var(--card-color-rgb), 0.35);
+            padding: 3px 10px;
+            border-radius: 12px;
+            margin-bottom: 12px;
         }
 
         .icon-wrapper {
@@ -889,6 +929,47 @@
                 </div>
             </div>
 
+            <!-- Раздел 3: Избрани задачи от Арена (затворен по подразбиране) -->
+            <div class="accordion-item arena-section">
+                <button class="accordion-header" onclick="toggleAccordion(this)">
+                    <span class="accordion-title">
+                        <i class="fa-solid fa-medal"></i>
+                        Избрани задачи от Арена
+                        <span class="accordion-badge">2 задачи</span>
+                    </span>
+                    <i class="fa-solid fa-chevron-down accordion-icon"></i>
+                </button>
+                <div class="accordion-content">
+                    <div class="tasks-grid">
+
+                        <!-- Arena Task 1: lucky -->
+                        <div class="task-card" style="--card-color: #ffcc00; --card-color-rgb: 255, 204, 0;">
+                            <div class="task-number">A1</div>
+                            <div class="icon-wrapper">
+                                <i class="fa-solid fa-clover"></i>
+                            </div>
+                            <span class="arena-tag"><i class="fa-solid fa-trophy"></i> arena.olimpiici.com</span>
+                            <h3>lucky</h3>
+                            <p>Изпробвай знанията си върху реална състезателна задача в системата „Арена Олимпийци“! Прочети условието, напиши C++ решение и се пребори за 100 точки.</p>
+                            <a href="https://arena.olimpiici.com/#/catalog/111/problem/100257" target="_blank" rel="noopener noreferrer" class="btn-task">Отвори в Арена <i class="fa-solid fa-up-right-from-square"></i></a>
+                        </div>
+
+                        <!-- Arena Task 2: average -->
+                        <div class="task-card" style="--card-color: #00f0ff; --card-color-rgb: 0, 240, 255;">
+                            <div class="task-number">A2</div>
+                            <div class="icon-wrapper">
+                                <i class="fa-solid fa-calculator"></i>
+                            </div>
+                            <span class="arena-tag"><i class="fa-solid fa-trophy"></i> arena.olimpiici.com</span>
+                            <h3>average</h3>
+                            <p>Реши състезателната задача average директно в „Арена Олимпийци“! Съобрази всички гранични случаи, изпрати кода си и провери своя резултат.</p>
+                            <a href="https://arena.olimpiici.com/#/catalog/111/problem/100258" target="_blank" rel="noopener noreferrer" class="btn-task">Отвори в Арена <i class="fa-solid fa-up-right-from-square"></i></a>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
         </div>
     </main>
 
@@ -904,6 +985,15 @@
             const item = button.parentElement;
             item.classList.toggle('active');
         }
+
+        // Автоматично обновяване на броячите в акордеона
+        document.querySelectorAll('.accordion-item').forEach(item => {
+            const count = item.querySelectorAll('.task-card').length;
+            const badge = item.querySelector('.accordion-badge');
+            if (badge && count > 0) {
+                badge.textContent = count === 1 ? '1 задача' : count + ' задачи';
+            }
+        });
     </script>
 
 </body>

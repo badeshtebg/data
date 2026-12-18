@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Урок: Регистриране в Арена Олимпийци - Бъдеще за таланти</title>
+    
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-TMY76ERDRX"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() {dataLayer.push(arguments);}
+        gtag('js', new Date());
+
+        gtag('config', 'G-TMY76ERDRX');
+    </script>
+
+    <style>
+        body { 
+            margin: 0; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            display: flex; 
+            height: 100vh; 
+            background-color: #f4f4f9; 
+            overflow: hidden; 
+        }
+
+        /* Панели */
+        .panel { 
+            padding: 25px; 
+            overflow-y: auto; 
+            box-sizing: border-box; 
+            display: flex;
+            flex-direction: column;
+        }
+        .left-panel { 
+            border-right: 2px solid #ddd; 
+            background-color: #ffffff; 
+            flex: 0 0 52%;
+            min-width: 25%;
+        }
+        .right-panel { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 14px; 
+            background-color: #fdfdfd; 
+            flex: 1;
+            min-width: 25%;
+            justify-content: flex-start;
+            padding-top: 20px;
+        }
+        
+        .content-wrapper {
+            flex-grow: 1;
+        }
+
+        /* Сплитер / Разделител */
+        .resizer {
+            width: 6px;
+            background-color: #ddd;
+            cursor: col-resize; 
+            transition: background-color 0.2s;
+            z-index: 10;
+        }
+        .resizer:hover, .resizer:active {
+            background-color: #f39c12;
+        }
+
+        /* Стил за бутона "Назад" */
+        .back-to-home {
+            display: inline-block;
+            text-decoration: none;
+            color: #7f8c8d;
+            font-weight: bold;
+            font-size: 0.95rem;
+            margin-bottom: 15px;
+            padding: 5px 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #f8f9fa;
+            transition: all 0.2s ease;
+            align-self: flex-start;
+        }
+        .back-to-home:hover {
+            color: #2c3e50;
+            background-color: #ecf0f1;
+            border-color: #bdc3c7;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        h1 { color: #2c3e50; font-size: 1.8rem; margin-bottom: 5px; }
+        h2 { color: #7f8c8d; font-size: 1.05rem; text-transform: uppercase; margin-top: 0; margin-bottom: 15px; letter-spacing: 0.5px; }
+        h3 { color: #34495e; border-bottom: 2px solid #f39c12; padding-bottom: 5px; margin-top: 28px; font-size: 1.25rem;}
+        h4 { color: #d35400; margin-top: 18px; margin-bottom: 8px; font-size: 1.06rem; }
+        p, ul, li, ol { line-height: 1.6; color: #333; font-size: 0.95rem; margin-bottom: 10px;}
+        ul, ol { padding-left: 22px; }
+
+        /* Линк бутон към Арена */
+        .arena-ext-link {
+            display: inline-block;
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 9px 16px;
+            border-radius: 6px;
+            margin: 6px 0 12px 0;
+            box-shadow: 0 3px 8px rgba(230, 126, 34, 0.3);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .arena-ext-link:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 5px 12px rgba(230, 126, 34, 0.4);
+        }
+
+        /* Таблица за вердиктите */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0 20px 0;
+            font-size: 0.92rem;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #fef5e7;
+            color: #7e5109;
+            font-weight: bold;
+        }
+
+        .badge-ok { background-color: #2ecc71; color: white; padding: 3px 8px; border-radius: 4px; font-weight: bold; font-family: Consolas, monospace; font-size: 0.85rem;}
+        .badge-wa { background-color: #e74c3c; color: white; padding: 3px 8px; border-radius: 4px; font-weight: bold; font-family: Consolas, monospace; font-size: 0.85rem;}
+        .badge-tl { background-color: #f39c12; color: white; padding: 3px 8px; border-radius: 4px; font-weight: bold; font-family: Consolas, monospace; font-size: 0.85rem;}
+        .badge-ce { background-color: #8e44ad; color: white; padding: 3px 8px; border-radius: 4px; font-weight: bold; font-family: Consolas, monospace; font-size: 0.85rem;}
+
+        /* Кодови елементи и кутии */
+        .inline-code { 
+            font-family: Consolas, monospace; 
+            background-color: #f2f4f4; 
+            padding: 2px 6px; 
+            border-radius: 4px; 
+            color: #d35400; 
+            font-weight: bold;
+        }
+        .inline-code-block { 
+            background-color: #f8f9fa; 
+            border-left: 4px solid #f39c12; 
+            padding: 12px 15px; 
+            font-family: Consolas, monospace; 
+            font-size: 0.9rem; 
+            margin-bottom: 15px; 
+            white-space: pre-wrap; 
+            color: #2c3e50; 
+            border-radius: 0 4px 4px 0;
+        }
+        .inline-code-block.bad {
+            border-left-color: #e53935;
+            background-color: #fff8f8;
+        }
+
+        .hint-box { 
+            background-color: #fef9e7; 
+            border-left: 4px solid #f39c12; 
+            padding: 14px 15px; 
+            margin: 12px 0 15px 0;
+            border-radius: 4px; 
+            color: #7d6608; 
+            font-size: 0.95rem; 
+        }
+        .ok-box {
+            background-color: #eafaf1;
+            border-left: 4px solid #2ecc71;
+            padding: 12px 15px;
+            margin: 10px 0 15px 0;
+            border-radius: 4px;
+            color: #145a32;
+            font-size: 0.95rem;
+        }
+        .error-box { 
+            background-color: #ffebee; 
+            border-left: 4px solid #e53935; 
+            padding: 14px 15px; 
+            margin: 12px 0 15px 0;
+            border-radius: 4px; 
+            color: #b71c1c; 
+            font-size: 0.95rem; 
+        }
+
+        .copyright {
+            margin-top: 40px;
+            padding-top: 15px;
+            border-top: 1px solid #eee;
+            color: #95a5a6;
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        /* Табове в десния панел */
+        .tabs {
+            display: flex;
+            gap: 6px;
+            border-bottom: 2px solid #bdc3c7;
+            padding-bottom: 6px;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            background-color: #ecf0f1;
+            border: 1px solid #dcdfe6;
+            padding: 7px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.82rem;
+            font-weight: bold;
+            color: #555;
+            transition: all 0.2s ease;
+        }
+        .tab-btn:hover { background-color: #dfe6e9; color: #2c3e50; }
+        .tab-btn.active { background-color: #f39c12; color: white; border-color: #e67e22; box-shadow: 0 2px 5px rgba(243, 156, 18, 0.35);}
+
+        /* Горна зона за обяснение на текущата стъпка */
+        .visualization-area { 
+            flex: 0 0 auto; 
+            border: 2px dashed #bdc3c7; 
+            border-radius: 8px; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            background-color: #ecf0f1; 
+            padding: 14px 15px; 
+            gap: 8px;
+        }
+        .step-icon {
+            font-size: 2.8rem;
+            line-height: 1;
+            filter: drop-shadow(0px 4px 6px rgba(0,0,0,0.12));
+            transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .viz-text { 
+            text-align: center; 
+            font-size: 0.98rem; 
+            font-weight: bold; 
+            color: #2c3e50; 
+            min-height: 42px; 
+            max-width: 95%;
+            line-height: 1.4;
+        }
+
+        /* Симулатор на уеб браузър за arena.olimpiici.com */
+        .browser-window {
+            background-color: #1e272e;
+            border-radius: 10px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            min-height: 290px;
+            overflow: hidden;
+            border: 2px solid #34495e;
+        }
+        .browser-bar {
+            background-color: #2f3640;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 1px solid #444;
+        }
+        .browser-dots {
+            display: flex;
+            gap: 6px;
+        }
+        .dot { width: 11px; height: 11px; border-radius: 50%; }
+        .dot.red { background-color: #ff5f56; }
+        .dot.yellow { background-color: #ffbd2e; }
+        .dot.green { background-color: #27c93f; }
+
+        .browser-url {
+            background-color: #1e272e;
+            color: #dcdde1;
+            font-family: Consolas, monospace;
+            font-size: 0.82rem;
+            padding: 4px 12px;
+            border-radius: 12px;
+            flex-grow: 1;
+            border: 1px solid #485460;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .url-lock { color: #2ecc71; margin-right: 5px; }
+
+        .browser-body {
+            background-color: #f8f9fa;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        /* Вътрешен хедър на симулираната Арена */
+        .arena-navbar {
+            background-color: #2c3e50;
+            color: white;
+            padding: 9px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+        .arena-brand { font-weight: bold; color: #f39c12; font-size: 0.95rem; letter-spacing: 0.5px;}
+        .arena-menu { display: flex; gap: 12px; align-items: center; }
+        .arena-nav-item { padding: 3px 8px; border-radius: 4px; color: #ecf0f1; }
+        .arena-nav-item.hl { background-color: #f39c12; color: #fff; font-weight: bold; box-shadow: 0 0 10px rgba(243, 156, 18, 0.8); }
+
+        .arena-screen {
+            padding: 16px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Елементи вътре в симулатора */
+        .mock-card {
+            background: white;
+            border: 1px solid #dcdfe6;
+            border-radius: 8px;
+            padding: 15px 18px;
+            width: 92%;
+            max-width: 430px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+        }
+        .mock-title {
+            font-size: 1.05rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            border-bottom: 2px solid #f39c12;
+            padding-bottom: 5px;
+        }
+        .mock-field {
+            margin-bottom: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+        .mock-label { font-size: 0.78rem; color: #7f8c8d; font-weight: bold; }
+        .mock-input {
+            border: 1.5px solid #bdc3c7;
+            border-radius: 5px;
+            padding: 6px 10px;
+            font-family: Consolas, monospace;
+            font-size: 0.88rem;
+            background-color: #fdfdfd;
+            color: #2c3e50;
+        }
+        .mock-input.active {
+            border-color: #f39c12;
+            background-color: #fffdf5;
+            box-shadow: 0 0 0 3px rgba(243, 156, 18, 0.2);
+            font-weight: bold;
+        }
+        .mock-btn {
+            display: inline-block;
+            background-color: #2c3e50;
+            color: white;
+            padding: 7px 14px;
+            border-radius: 5px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 6px;
+        }
+        .mock-btn.active {
+            background-color: #27ae60;
+            box-shadow: 0 0 10px rgba(39, 174, 96, 0.6);
+        }
+        .mock-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 7px 10px;
+            border: 1px solid #eee;
+            border-radius: 5px;
+            margin-bottom: 6px;
+            font-size: 0.86rem;
+            background: #fafafa;
+        }
+        .mock-row.active {
+            border-color: #f39c12;
+            background-color: #fef9e7;
+            font-weight: bold;
+        }
+        .test-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin-top: 10px;
+        }
+        .test-pill {
+            padding: 6px 4px;
+            border-radius: 5px;
+            text-align: center;
+            font-family: Consolas, monospace;
+            font-size: 0.78rem;
+            font-weight: bold;
+            color: white;
+            background-color: #2ecc71;
+        }
+        .test-pill.wa { background-color: #e74c3c; }
+
+        /* Контроли */
+        .controls { display: flex; gap: 15px; justify-content: center; margin-top: 4px; margin-bottom: 10px;}
+        button.nav-btn { 
+            padding: 10px 22px; 
+            border: none; 
+            border-radius: 6px; 
+            background-color: #f39c12; 
+            color: white; 
+            font-size: 15px; 
+            font-weight: bold;
+            cursor: pointer; 
+            transition: background-color 0.2s; 
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2); 
+            display: flex; 
+            align-items: center; 
+            gap: 8px;
+        }
+        button.nav-btn:hover { background-color: #e67e22; }
+        button.nav-btn:disabled { background-color: #95a5a6; cursor: not-allowed; box-shadow: none; }
+    </style>
+</head>
+
+<body>
+
+    <div class="panel left-panel" id="leftPanel">
+        <div class="content-wrapper">
+            <a href="../lessons-e.html" class="back-to-home">← Назад към уроците</a>
+            
+            <h1>Регистриране в Арена Олимпийци</h1>
+            <h2>Платформа за състезателно програмиране</h2>
+            
+            <h3>Какво представлява „Арена Олимпийци“?</h3>
+            <p><strong>Арена</strong> (<span class="inline-code">arena.olimpiici.com</span>) е официалната българска онлайн система за подготовка по състезателна информатика. В нея са събрани задачите от Националната олимпиада по информатика (НОИ), Есенния, Зимния, Пролетния и Летния турнир за всички състезателни групи (<strong>E, D, C, B и A</strong>).</p>
+            <ul>
+                <li>Когато изпратите свое решение на <strong>C++</strong>, автоматичен съдия (<em>Judge система</em>) го компилира и тества за секунди върху десетки скрити примери.</li>
+                <li>Виждате веднага колко точки получава програмата ви – точно както на истинско състезание (максимум <strong>100 точки</strong> на задача)!</li>
+            </ul>
+
+            <a href="https://arena.olimpiici.com/" target="_blank" rel="noopener noreferrer" class="arena-ext-link">🌐 Отвори arena.olimpiici.com в нов прозорец</a>
+
+            <h3>Стъпки за регистрация на нов профил</h3>
+            <ol>
+                <li><strong>Отворете сайта:</strong> Заредете в браузъра адреса <span class="inline-code">https://arena.olimpiici.com</span> и превключете езика на <strong>Български</strong> (ако менюто е на английски).</li>
+                <li><strong>Изберете „Регистрация“:</strong> Бутонът се намира в горния десен ъгъл на навигационната лента (до бутона „Вход“).</li>
+                <li><strong>Попълнете потребителско име (Username):</strong> Използвайте латински букви и цифри без интервали – например <span class="inline-code">ivan_petrov</span> или <span class="inline-code">maria_varna</span>. Запишете си го!</li>
+                <li><strong>Въведете реален имейл адрес:</strong> Използвайте личен имейл (или имейл на родител), до който имате достъп в момента, както и истинските си име, град и училище.</li>
+                <li><strong>Създайте сигурна парола:</strong> Въведете паролата два пъти внимателно, за да няма печатна грешка.</li>
+                <li><strong>Потвърдете регистрацията:</strong> Проверете пощата си (включително папка <em>Спам / Нежелана поща</em>), ако системата изпрати писмо за активация, и след това влезте през бутона <strong>„Вход“</strong>.</li>
+            </ol>
+
+            <div class="hint-box">
+                💡 <strong>Златно правило за състезателя:</strong> Запишете потребителското си име и паролата в тетрадката си по информатика още по време на регистрацията!
+            </div>
+
+            <h3>Как да намерим задача и да предадем решение?</h3>
+            <ul>
+                <li>От горното меню изберете <strong>„Задачи“</strong> (или разгледайте каталога по състезания и групи – за 4. и 5. клас изберете <strong>Група E</strong>).</li>
+                <li>Щракнете върху името на желаната задача, за да прочетете нейното условие (или да отворите PDF файла с описанието, входа, изхода и ограниченията).</li>
+                <li>Напишете и тествайте програмата си локално в <strong>Code::Blocks</strong> със задължително разширение <span class="inline-code">.cpp</span>.</li>
+                <li>В страницата на задачата в Арена изберете език <strong>C++</strong>, поставете кода си (или прикрепете <span class="inline-code">.cpp</span> файла) и натиснете бутона за изпращане.</li>
+            </ul>
+
+            <h3>Как да разбираме оценките на системата?</h3>
+            <table>
+                <tr>
+                    <th>Съобщение</th>
+                    <th>Значение</th>
+                    <th>Какво да проверим?</th>
+                </tr>
+                <tr>
+                    <td><span class="badge-ok">OK (100 т.)</span></td>
+                    <td>Всички тестове минават успешно!</td>
+                    <td>Браво! Задачата е решена напълно вярно.</td>
+                </tr>
+                <tr>
+                    <td><span class="badge-wa">WA (Wrong Answer)</span></td>
+                    <td>Грешен отговор на някой тест.</td>
+                    <td>Проверете граничните случаи (напр. при число 0 или равни числа) и знаците <span class="inline-code">&lt;</span> срещу <span class="inline-code">&lt;=</span>.</td>
+                </tr>
+                <tr>
+                    <td><span class="badge-tl">TL (Time Limit)</span></td>
+                    <td>Програмата работи твърде бавно.</td>
+                    <td>Превишено е времето (обикновено 0.1 – 1.0 сек.) или има безкрайно чакане.</td>
+                </tr>
+                <tr>
+                    <td><span class="badge-ce">CE (Compilation Error)</span></td>
+                    <td>Кодът изобщо не се компилира.</td>
+                    <td>Пропусната <span class="inline-code">;</span>, забравена библиотека или грешно избран език вместо C++.</td>
+                </tr>
+            </table>
+
+            <h3>Най-чести капани при първо предаване в Арена!</h3>
+
+            <h4>Капан 1: Учтиви съобщения в cout (АБСОЛЮТНО ЗАБРАНЕНО!)</h4>
+            <p>Автоматичният съдия сравнява вашия изход буква по буква с верния отговор. Ако отпечатате пояснителен текст, ще получите <strong>0 точки</strong>!</p>
+            <div class="inline-code-block bad">// ГРЕШНО за състезателна система (0 точки!):
+cout &lt;&lt; "Vavedete chislo: ";
+cin &gt;&gt; a;
+cout &lt;&lt; "Otgovorat e: " &lt;&lt; a + 5 &lt;&lt; endl;</div>
+            <div class="ok-box">
+                ✅ <strong>ВЯРНО за Арена (100 точки):</strong> Прочитаме само числата с <span class="inline-code">cin &gt;&gt; a;</span> и отпечатваме само търсения резултат: <span class="inline-code">cout &lt;&lt; a + 5 &lt;&lt; endl;</span>!
+            </div>
+
+            <h4>Капан 2: Българска кирилица в кода или латинско име с интервал</h4>
+            <div class="error-box">
+                ❌ Внимавайте да не напишете българско <span class="inline-code">с</span> вместо английско <span class="inline-code">c</span> в имената на променливите, както и винаги да избирате компилатор <strong>C++</strong> (а не C или Python), преди да натиснете бутона за предаване!
+            </div>
+
+        </div>
+        
+        <div class="copyright">
+            &copy; 2026 Бъдеще за таланти.<br>
+            Милен Мавродиев е автор на сайта.
+        </div>
+    </div>
+
+    <!-- Сплитер за преоразмеряване -->
+    <div class="resizer" id="resizer"></div>
+
+    <div class="panel right-panel">
+        
+        <!-- Навигация с табове -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab(0)">1. Регистрация</button>
+            <button class="tab-btn" onclick="switchTab(1)">2. Избор на задача</button>
+            <button class="tab-btn" onclick="switchTab(2)">3. Предаване на C++</button>
+            <button class="tab-btn" onclick="switchTab(3)">4. Капан: 0 срещу 100 т.</button>
+        </div>
+
+        <!-- Обяснение на текущата стъпка -->
+        <div class="visualization-area">
+            <div class="step-icon" id="stepIcon">🌐</div>
+            <div class="viz-text" id="vizText">Избери тема от табовете и натисни "Напред", за да преминеш през симулатора!</div>
+        </div>
+
+        <!-- Интерактивен симулатор на браузър -->
+        <div class="browser-window">
+            <div class="browser-bar">
+                <div class="browser-dots">
+                    <span class="dot red"></span>
+                    <span class="dot yellow"></span>
+                    <span class="dot green"></span>
+                </div>
+                <div class="browser-url">
+                    <span class="url-lock">🔒</span><span id="browserUrlText">https://arena.olimpiici.com</span>
+                </div>
+            </div>
+            <div class="browser-body">
+                <div class="arena-navbar" id="arenaNavbar">
+                    <!-- Зарежда се динамично -->
+                </div>
+                <div class="arena-screen" id="arenaScreen">
+                    <!-- Екранът се зарежда динамично -->
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="nav-btn" id="prevBtn" onclick="prevStep()" disabled>⏪ Назад</button>
+            <button class="nav-btn" id="nextBtn" onclick="nextStep()">Напред ⏩</button>
+        </div>
+
+    </div>
+
+    <script>
+        const tabData = [
+            {
+                // Таб 0: Стъпка по стъпка Регистрация
+                steps: [
+                    {
+                        icon: "🌐",
+                        text: "Стъпка 1: Отваряме браузъра, изписваме https://arena.olimpiici.com и натискаме бутона „Регистрация“ горе вдясно.",
+                        url: "https://arena.olimpiici.com",
+                        navRight: '<span class="arena-nav-item">Вход</span><span class="arena-nav-item hl">Регистрация</span>',
+                        navLeft: '<span class="arena-nav-item">Задачи</span><span class="arena-nav-item">Класиране</span>',
+                        html: `
+                            <div class="mock-card" style="text-align: center;">
+                                <div class="mock-title">Добре дошли в Арена!</div>
+                                <p style="font-size: 0.88rem; color: #555; margin: 10px 0;">Тренирайте със задачи от българските състезания по информатика за групи A, B, C, D и E.</p>
+                                <div class="mock-btn active">Към Регистрация &rarr;</div>
+                            </div>
+                        `
+                    },
+                    {
+                        icon: "👤",
+                        text: "Стъпка 2: Избираме потребителско име на латиница без интервали и въвеждаме истинските си име, град и училище.",
+                        url: "https://arena.olimpiici.com/#/register",
+                        navRight: '<span class="arena-nav-item">Вход</span><span class="arena-nav-item hl">Регистрация</span>',
+                        navLeft: '<span class="arena-nav-item">Задачи</span><span class="arena-nav-item">Класиране</span>',
+                        html: `
+                            <div class="mock-card">
+                                <div class="mock-title">Създаване на състезателен профил</div>
+                                <div class="mock-field">
+                                    <span class="mock-label">Потребителско име (Username):</span>
+                                    <div class="mock-input active">alex_varna</div>
+                                </div>
+                                <div class="mock-field">
+                                    <span class="mock-label">Име и фамилия / Град:</span>
+                                    <div class="mock-input active">Александър Иванов (Варна)</div>
+                                </div>
+                            </div>
+                        `
+                    },
+                    {
+                        icon: "🔑",
+                        text: "Стъпка 3: Въвеждаме валиден имейл и пишем сигурна парола два пъти, след което натискаме бутона за завършване на регистрацията.",
+                        url: "https://arena.olimpiici.com/#/register",
+                        navRight: '<span class="arena-nav-item">Вход</span><span class="arena-nav-item hl">Регистрация</span>',
+                        navLeft: '<span class="arena-nav-item">Задачи</span><span class="arena-nav-item">Класиране</span>',
+                        html: `
+                            <div class="mock-card">
+                                <div class="mock-title">Имейл и парола</div>
+                                <div class="mock-field">
+                                    <span class="mock-label">Имейл адрес:</span>
+                                    <div class="mock-input active">alex.varna@example.com</div>
+                                </div>
+                                <div class="mock-field">
+                                    <span class="mock-label">Парола и повторение:</span>
+                                    <div class="mock-input active">••••••••••</div>
+                                </div>
+                                <div class="mock-btn active" style="width: 100%; box-sizing: border-box;">Регистрирай ме ✓</div>
+                            </div>
+                        `
+                    },
+                    {
+                        icon: "🎉",
+                        text: "Стъпка 4: След потвърждение влизаме през „Вход“! Горе вдясно вече се вижда нашият състезателен профил.",
+                        url: "https://arena.olimpiici.com/#/profile",
+                        navRight: '<span class="arena-nav-item hl">👤 alex_varna</span>',
+                        navLeft: '<span class="arena-nav-item">Задачи</span><span class="arena-nav-item">Класиране</span>',
+                        html: `
+                            <div class="mock-card" style="text-align: center; border-color: #2ecc71;">
+                                <div class="mock-title" style="border-bottom-color: #2ecc71; color: #27ae60;">Профилът е активен!</div>
+                                <p style="font-size: 0.9rem; margin: 8px 0;">Потребител: <strong>alex_varna</strong><br>Решени задачи: <strong>0</strong> | Готов за първите 100 точки!</p>
+                            </div>
+                        `
+                    }
+                ]
+            },
+            {
+                // Таб 1: Избор на задача за Група Е
+                steps: [
+                    {
+                        icon: "📚",
+                        text: "Стъпка 1: След като сме влезли в профила си, избираме менюто „Задачи“ в горната лента на Арена.",
+                        url: "https://arena.olimpiici.com/#/catalog",
+                        navRight: '<span class="arena-nav-item">👤 alex_varna</span>',
+                        navLeft: '<span class="arena-nav-item hl">Задачи</span><span class="arena-nav-item">Класиране</span>',
+                        html: `
+                            <div class="mock-card">
+                                <div class="mock-title">Каталог със състезания и групи</div>
+                                <div class="mock-row"><span>Група A, B, C (Големи класове)</span><span>📁</span></div>
+                                <div class="mock-row"><span>Група D (6. клас)</span><span>📁</span></div>
+                                <div class="mock-row active"><span>👉 Група E (4. – 5. клас)</span><span>📂 Отвори</span></div>
+                            </div>
+                        `
+                    },
+                    {
+                        icon: "🔎",
+                        text: "Стъпка 2: Филтрираме по Група E или търсим задачата по име в търсачката. Избираме конкретното състезание и задача.",
+                        url: "https://arena.olimpiici.com/#/catalog/group-e",
+                        navRight: '<span class="arena-nav-item">👤 alex_varna</span>',
+                        navLeft: '<span class="arena-nav-item hl">Задачи</span><span class="arena-nav-item">Класиране</span>',
+                        html: `
+                            <div class="mock-card">
+                                <div class="mock-title">Избрани задачи – Група E</div>
+                                <div class="mock-row active"><span>Задача 1. Числа и условие</span><span style="color:#e67e22;">0 / 100 т.</span></div>
+                                <div class="mock-row"><span>Задача 2. Най-голяма сума</span><span style="color:#7f8c8d;">0 / 100 т.</span></div>
+                                <div class="mock-row"><span>Задача 3. Часовник</span><span style="color:#7f8c8d;">0 / 100 т.</span></div>
+                            </div>
+                        `
+                    },
+                    {
+                        icon: "📄",
+                        text: "Стъпка 3: Отваряме условието (PDF), четем внимателно формата на Входа, Изхода, Ограниченията и тестваме примерите в Code::Blocks!",
+                        url: "https://arena.olimpiici.com/#/task/101",
+                        navRight: '<span class="arena-nav-item">👤 alex_varna</span>',
+                        navLeft: '<span class="arena-nav-item hl">Задачи</span><span class="arena-nav-item">Класиране</span>',
+                        html: `
+                            <div class="mock-card">
+                                <div class="mock-title">Задача 1 | Време: 0.5 сек. | Памет: 256 MB</div>
+                                <p style="font-size: 0.84rem; margin: 6px 0;">📄 <strong>Условие (PDF):</strong> Дадени са две цели числа <code>a</code> и <code>b</code>. Изведете тяхната сума.</p>
+                                <div class="mock-row"><span>Примерен вход: <code>12 8</code></span><span>Изход: <code>20</code></span></div>
+                            </div>
+                        `
+                    }
+                ]
+            },
+            {
+                // Таб 2: Предаване на C++ решение
+                steps: [
+                    {
+                        icon: "💻",
+                        text: "Стъпка 1: В секцията за предаване на решение проверяваме дали избраният език за програмиране е C++!",
+                        url: "https://arena.olimpiici.com/#/task/101/submit",
+                        navRight: '<span class="arena-nav-item">👤 alex_varna</span>',
+                        navLeft: '<span class="arena-nav-item">Задачи</span><span class="arena-nav-item">Моите решения</span>',
+                        html: `
+                            <div class="mock-card">
+                                <div class="mock-title">Изпращане на решение</div>
+                                <div class="mock-field">
+                                    <span class="mock-label">Език / Компилатор:</span>
+                                    <div class="mock-input active">C++ (GCC / C++17)</div>
+                                </div>
+                                <div class="mock-field">
+                                    <span class="mock-label">Изходен код (.cpp файл):</span>
+                                    <div class="mock-input">solution.cpp (готов за качване)</div>
+                                </div>
+                            </div>
+                        `
+                    },
+                    {
+                        icon: "🚀",
+                        text: "Стъпка 2: Поставяме чистия C++ код от Code::Blocks (или прикачваме .cpp файла) и натискаме бутона „Изпрати“!",
+                        url: "https://arena.olimpiici.com/#/task/101/submit",
+                        navRight: '<span class="arena-nav-item">👤 alex_varna</span>',
+                        navLeft: '<span class="arena-nav-item">Задачи</span><span class="arena-nav-item">Моите решения</span>',
+                        html: `
+                            <div class="mock-card">
+                                <div class="mock-title">Преглед преди изпращане</div>
+                                <div style="background:#282c34; color:#abb2bf; padding:8px 10px; border-radius:5px; font-family:Consolas,monospace; font-size:0.78rem; line-height:1.35;">
+                                    #include &lt;iostream&gt;<br>
+                                    using namespace std;<br>
+                                    int main() {<br>
+                                    &nbsp;&nbsp;int a, b; cin &gt;&gt; a &gt;&gt; b;<br>
+                                    &nbsp;&nbsp;cout &lt;&lt; a + b &lt;&lt; endl;<br>
+                                    }
+                                </div>
+                                <div class="mock-btn active" style="width:100%; box-sizing:border-box;">Изпрати решението 🚀</div>
+                            </div>
+                        `
+                    },
+                    {
+                        icon: "🏆",
+                        text: "Стъпка 3: За няколко секунди съдията проверява всички 10 скрити теста. Всички светват в зелено (OK) – печелим пълните 100 точки!",
+                        url: "https://arena.olimpiici.com/#/submission/98412",
+                        navRight: '<span class="arena-nav-item">👤 alex_varna</span>',
+                        navLeft: '<span class="arena-nav-item">Задачи</span><span class="arena-nav-item hl">Моите решения</span>',
+                        html: `
+                            <div class="mock-card" style="border-color: #2ecc71;">
+                                <div class="mock-title" style="border-bottom-color:#2ecc71; color:#27ae60;">Резултат: 100 / 100 точки!</div>
+                                <div class="test-grid">
+                                    <div class="test-pill">T1 OK</div>
+                                    <div class="test-pill">T2 OK</div>
+                                    <div class="test-pill">T3 OK</div>
+                                    <div class="test-pill">T4 OK</div>
+                                    <div class="test-pill">T5 OK</div>
+                                    <div class="test-pill">T6 OK</div>
+                                    <div class="test-pill">T7 OK</div>
+                                    <div class="test-pill">T8 OK</div>
+                                    <div class="test-pill">T9 OK</div>
+                                    <div class="test-pill">T10 OK</div>
+                                </div>
+                            </div>
+                        `
+                    }
+                ]
+            },
+            {
+                // Таб 3: Капанът с излишен текст в cout
+                steps: [
+                    {
+                        icon: "⚠️",
+                        text: "КАПАН: Ученик решава задачата вярно математически, но слага учтив надпис: cout << \"Sborat e: \" << a + b;",
+                        url: "https://arena.olimpiici.com/#/task/101/submit",
+                        navRight: '<span class="arena-nav-item">👤 alex_varna</span>',
+                        navLeft: '<span class="arena-nav-item">Задачи</span><span class="arena-nav-item">Моите решения</span>',
+                        html: `
+                            <div class="mock-card" style="border-color:#e74c3c;">
+                                <div class="mock-title" style="border-bottom-color:#e74c3c; color:#c0392b;">Грешно предаден код</div>
+                                <div style="background:#282c34; color:#ffcccc; padding:8px 10px; border-radius:5px; font-family:Consolas,monospace; font-size:0.78rem; line-height:1.4;">
+                                    int a, b;<br>
+                                    cout &lt;&lt; "Vavedi a i b: "; // ❌ ЗАБРАНЕНО!<br>
+                                    cin &gt;&gt; a &gt;&gt; b;<br>
+                                    cout &lt;&lt; "Sborat e: " &lt;&lt; a + b; // ❌ ЗАБРАНЕНО!
+                                </div>
+                            </div>
+                        `
+                    },
+                    {
+                        icon: "💥",
+                        text: "РЕЗУЛТАТ: 0 точки (WA на всички тестове)! Системата очаква да види единствено числото 20, а получава изречение!",
+                        url: "https://arena.olimpiici.com/#/submission/98413",
+                        navRight: '<span class="arena-nav-item">👤 alex_varna</span>',
+                        navLeft: '<span class="arena-nav-item">Задачи</span><span class="arena-nav-item hl">Моите решения</span>',
+                        html: `
+                            <div class="mock-card" style="border-color:#e74c3c;">
+                                <div class="mock-title" style="border-bottom-color:#e74c3c; color:#c0392b;">Резултат: 0 / 100 точки (Wrong Answer)</div>
+                                <div class="mock-row"><span>Очакван изход от Арена:</span><strong style="color:#27ae60; font-family:Consolas,monospace;">20</strong></div>
+                                <div class="mock-row active"><span>Твоят изход:</span><strong style="color:#e74c3c; font-family:Consolas,monospace;">Vavedi a i b: Sborat e: 20</strong></div>
+                                <div class="test-grid">
+                                    <div class="test-pill wa">T1 WA</div>
+                                    <div class="test-pill wa">T2 WA</div>
+                                    <div class="test-pill wa">T3 WA</div>
+                                    <div class="test-pill wa">T4 WA</div>
+                                    <div class="test-pill wa">T5 WA</div>
+                                </div>
+                            </div>
+                        `
+                    },
+                    {
+                        icon: "✅",
+                        text: "ЗЛАТНО ПРАВИЛО: В състезателните задачи четем тихо входа и отпечатваме САМО точния формат от секция „Изход“ на условието!",
+                        url: "https://arena.olimpiici.com/#/submission/98414",
+                        navRight: '<span class="arena-nav-item">👤 alex_varna</span>',
+                        navLeft: '<span class="arena-nav-item">Задачи</span><span class="arena-nav-item hl">Моите решения</span>',
+                        html: `
+                            <div class="mock-card" style="border-color:#2ecc71;">
+                                <div class="mock-title" style="border-bottom-color:#2ecc71; color:#27ae60;">След изтриване на излишния текст: 100 / 100 т.!</div>
+                                <div class="mock-row"><span>Очакван изход: <code>20</code></span><span>Твоят изход: <code>20</code> ✓</span></div>
+                                <p style="font-size:0.84rem; color:#145a32; margin:6px 0 0 0; font-weight:bold;">Вече си напълно готов за първото си състезание в Арена!</p>
+                            </div>
+                        `
+                    }
+                ]
+            }
+        ];
+
+        let currentTab = 0;
+        let currentStep = 0;
+
+        function switchTab(tabIndex) {
+            currentTab = tabIndex;
+            currentStep = 0;
+            
+            const btns = document.querySelectorAll('.tab-btn');
+            btns.forEach((btn, i) => {
+                if(i === tabIndex) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+            
+            updateUI();
+        }
+
+        function updateUI() {
+            const step = tabData[currentTab].steps[currentStep];
+            const stepIcon = document.getElementById('stepIcon');
+            
+            document.getElementById('vizText').innerText = step.text;
+            document.getElementById('browserUrlText').innerText = step.url;
+            
+            document.getElementById('arenaNavbar').innerHTML = `
+                <div class="arena-menu">
+                    <span class="arena-brand">🏆 АРЕНА</span>
+                    ${step.navLeft}
+                </div>
+                <div class="arena-menu">
+                    ${step.navRight}
+                </div>
+            `;
+            document.getElementById('arenaScreen').innerHTML = step.html;
+            
+            stepIcon.style.transform = 'scale(0.8)';
+            setTimeout(() => {
+                stepIcon.innerText = step.icon;
+                stepIcon.style.transform = 'scale(1)';
+            }, 140);
+
+            document.getElementById('prevBtn').disabled = currentStep <= 0;
+            document.getElementById('nextBtn').disabled = currentStep >= tabData[currentTab].steps.length - 1;
+        }
+
+        function nextStep() { 
+            if (currentStep < tabData[currentTab].steps.length - 1) { 
+                currentStep++; 
+                updateUI(); 
+            } 
+        }
+        function prevStep() { 
+            if (currentStep > 0) { 
+                currentStep--; 
+                updateUI(); 
+            } 
+        }
+
+        const resizer = document.getElementById('resizer');
+        const leftPanel = document.getElementById('leftPanel');
+        let isResizing = false;
+
+        resizer.addEventListener('mousedown', () => {
+            isResizing = true;
+            document.body.style.cursor = 'col-resize';
+            document.body.style.userSelect = 'none';
+        });
+
+        document.addEventListener('mousemove', (e) => {
+            if (!isResizing) return;
+            let newWidthPercent = (e.clientX / window.innerWidth) * 100;
+            if (newWidthPercent > 25 && newWidthPercent < 75) {
+                leftPanel.style.flex = `0 0 ${newWidthPercent}%`;
+            }
+        });
+
+        document.addEventListener('mouseup', () => {
+            if (isResizing) {
+                isResizing = false;
+                document.body.style.cursor = 'default';
+                document.body.style.userSelect = 'auto'; 
+            }
+        });
+
+        updateUI();
+    </script>
+</body>
+</html>
